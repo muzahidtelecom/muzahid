@@ -16,7 +16,7 @@ import {getFirestore,doc,onSnapshot} from "https://www.gstatic.com/firebasejs/10
 const WORKER="https://muzahid-pay.ataul205025.workers.dev";
 const app=initializeApp({apiKey:"AIzaSyC3CuBMupitMITOQ7U_ZVSGFtWrTLVw0-g",authDomain:"muzahid-telecom-283e2.firebaseapp.com",projectId:"muzahid-telecom-283e2",appId:"1:1078236848441:web:dde137e92d5efd46c088e8"});
 const auth=A.getAuth(app),db=getFirestore(app),$=i=>document.getElementById(i),say=t=>$("msg").textContent=t;
-let stop,invoice=new URLSearchParams(location.search).get("invoice_id");
+let stop,invoice=new URLSearchParams(location.search).get("transactionId");
 async function api(path,body){
   const r=await fetch(WORKER+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,token:await auth.currentUser.getIdToken()})});
   const d=await r.json(); if(!r.ok) throw Error(d.error||"সমস্যা হয়েছে"); return d;
