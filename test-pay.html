@@ -1,0 +1,44 @@
+<!doctype html><html lang="bn"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ডিপোজিট টেস্ট</title>
+<style>body{font:16px sans-serif;max-width:380px;margin:auto;padding:20px;color:#14233b;background:#fff}
+input,button{width:100%;box-sizing:border-box;padding:13px;margin:6px 0;font-size:16px;border-radius:8px;border:1px solid #bbc}
+button{background:#0a3bb5;color:#fff;border:0}#bal{font-size:36px;font-weight:700}[hidden]{display:none}</style>
+<h2>MUZAHID TELECOM: টেস্ট</h2>
+<div id="out"><input id="ph" inputmode="tel" placeholder="ফোন নম্বর"><input id="pw" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬)">
+<button id="in">লগইন</button><button id="up">নতুন অ্যাকাউন্ট খুলুন</button></div>
+<div id="app" hidden><p>আপনার ব্যালেন্স</p><div id="bal">৳0</div>
+<input id="amt" type="number" min="10" placeholder="টাকার পরিমাণ"><button id="pay">টাকা যোগ করুন</button><button id="bye">লগআউট</button></div>
+<p id="msg" role="status"></p>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import * as A from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,doc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const WORKER="https://muzahid-pay.ataul205025.workers.dev";
+const app=initializeApp({apiKey:"AIzaSyC3CuBMupitMITOQ7U_ZVSGFtWrTLVw0-g",authDomain:"muzahid-telecom-283e2.firebaseapp.com",projectId:"muzahid-telecom-283e2",appId:"1:1078236848441:web:dde137e92d5efd46c088e8"});
+const auth=A.getAuth(app),db=getFirestore(app),$=i=>document.getElementById(i),say=t=>$("msg").textContent=t;
+let stop,invoice=new URLSearchParams(location.search).get("invoice_id");
+async function api(path,body){
+  const r=await fetch(WORKER+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,token:await auth.currentUser.getIdToken()})});
+  const d=await r.json(); if(!r.ok) throw Error(d.error||"সমস্যা হয়েছে"); return d;
+}
+async function sign(fn){
+  const p=$("ph").value.trim();
+  if(!/^01[3-9]\d{8}$/.test(p)) return say("সঠিক ফোন নম্বর দিন");
+  try{await fn(auth,p+"@muzahidtelecom.invalid",$("pw").value);say("")}catch(e){say("হয়নি: "+e.code)}
+}
+$("in").onclick=()=>sign(A.signInWithEmailAndPassword);
+$("up").onclick=()=>sign(A.createUserWithEmailAndPassword);
+$("bye").onclick=()=>A.signOut(auth);
+$("pay").onclick=async()=>{
+  const amount=Number($("amt").value); if(!(amount>=10)) return say("কমপক্ষে ১০ টাকা দিন");
+  $("pay").disabled=true; say("পেমেন্ট পেজ খুলছে…");
+  try{location.href=(await api("/create",{amount})).url}catch(e){say(e.message);$("pay").disabled=false}
+};
+A.onAuthStateChanged(auth,async u=>{
+  $("out").hidden=!!u; $("app").hidden=!u; if(stop) stop();
+  if(!u) return;
+  stop=onSnapshot(doc(db,"users",u.uid),s=>$("bal").textContent="৳"+(s.data()?.balance||0),e=>say("ব্যালেন্স পড়া যায়নি: "+e.code));
+  if(invoice){say("পেমেন্ট যাচাই হচ্ছে…");
+    try{await api("/verify",{invoice_id:invoice});say("টাকা যোগ হয়েছে");history.replaceState(null,"",location.pathname);invoice=null}catch(e){say(e.message)}}
+});
+</script></html>
