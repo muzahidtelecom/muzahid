@@ -1360,4 +1360,9 @@ setInterval(()=>{try{const u=me();if(!u)return;if(Date.now()-_act>(u.admin?15:30
 (function(){const TK='mz_tab_'+MODE,_g=go;go=function(t){const r=_g.apply(this,arguments);try{if(me())sessionStorage.setItem(TK,tab)}catch(e){}return r};let n=0;const iv=setInterval(()=>{if(++n>120)return clearInterval(iv);if(!ready)return;clearInterval(iv);try{const t=sessionStorage.getItem(TK),u=me();if(!t||!u)return;const OK=u.admin?['dash','ord','deps','usr','pk','more']:['home','hist','shop','offers','acct','topup','rew','pts','sc','rh','nts','wal','bill','ref','help','loan','upg','cm','sec','info','dev','num','xf','fund'];if(OK.includes(t)&&t!==tab){fs=1;mso=0;tab=t;render()}}catch(e){}},120)})();
 
 (function(){const _g=go;go=function(t){if(t=='bill'&&tab!='bill')bst=BRST();return _g.apply(this,arguments)}})();
-</script></body></html>
+</script><button id="autoBtn" style="position:fixed;right:12px;bottom:100px;z-index:9998;background:#0a3bb5;color:#fff;border:0;border-radius:30px;padding:13px 18px;font:700 15px sans-serif;box-shadow:0 4px 14px #0005">⚡ অটো অর্ডার</button>
+<div id="autoBox" style="display:none;position:fixed;inset:0;z-index:9999;background:#fff;flex-direction:column">
+<button id="autoX" style="background:#14233b;color:#fff;border:0;padding:14px;font:700 16px sans-serif">← অ্যাডমিন প্যানেলে ফিরুন</button>
+<iframe id="autoF" title="অটো অর্ডার" style="flex:1;border:0;width:100%"></iframe></div>
+<script>(function(){const g=i=>document.getElementById(i);g('autoBtn').onclick=()=>{g('autoBox').style.display='flex';if(!g('autoF').src)g('autoF').src='app.html'};g('autoX').onclick=()=>{g('autoBox').style.display='none'}})();</script>
+</body></html>
