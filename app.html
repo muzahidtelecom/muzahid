@@ -137,6 +137,6 @@ A.onAuthStateChanged(auth,async u=>{
     s=>showOrders(s,admin),e=>say("অর্ডার পড়া যায়নি: "+e.code));
   stop=onSnapshot(doc(db,"users",u.uid),s=>$("bal").textContent="৳"+(s.data()?.balance||0),e=>say("ব্যালেন্স পড়া যায়নি: "+e.code));
   if(invoice){say("পেমেন্ট যাচাই হচ্ছে…");
-    try{await api("/verify",{invoice_id:invoice});say("টাকা যোগ হয়েছে");history.replaceState(null,"",location.pathname);invoice=null}catch(e){say(e.message)}}
+    try{await api("/verify",{invoice_id:invoice});say("টাকা যোগ হয়েছে");if(Date.now()-Number(localStorage.getItem("mz_back"))<36e5){localStorage.removeItem("mz_back");return location.replace("index.html")}history.replaceState(null,"",location.pathname);invoice=null}catch(e){say(e.message)}}
 });
 </script></html>
