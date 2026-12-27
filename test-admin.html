@@ -635,7 +635,7 @@ input[type=date]{flex:1 1 0;min-width:0;max-width:100%;width:100%}
 .qk{display:flex;gap:8px;margin:2px 0 8px}.qk button{flex:1;min-height:42px;border-radius:12px;border:1.5px solid var(--b);background:var(--c);color:var(--t);font:inherit;font-weight:700;cursor:pointer}.qk button.on{background:var(--pbtn);color:#fff;border-color:var(--pbtn)}
 </style></head><body>
 <main id="app"><div class="boot" role="status"><i></i><p>লোড হচ্ছে…</p></div></main><div id="modal"></div><div id="toast" role="status" aria-live="polite"></div><noscript><p style="padding:40px 20px;text-align:center;font-family:sans-serif">এই অ্যাপ চালাতে JavaScript চালু করুন।</p></noscript>
-<script>try{if(!localStorage.getItem('mz_test_a')){const f=JSON.parse(localStorage.getItem('mz_full')||'null');if(f){f.users=Object.values(f.users||{}).filter(u=>u.admin);for(const k of['orders','deps','tx','inbox','ptx','refs','reqs','logs','resets','chat','tix'])f[k]=[];localStorage.setItem('mz_test_a',JSON.stringify(f))}}}catch(e){}</script>
+<script>try{if(!localStorage.getItem('mz_test_a')){const f=JSON.parse(localStorage.getItem('mz_full')||'null');if(f){f.users=Object.values(f.users||{}).filter(u=>u.admin);for(const k of['orders','deps','tx','inbox','ptx','refs','reqs','logs','resets','chat','tix'])f[k]=[];f.vouchers=Object.values(f.vouchers||{}).filter(v=>!v.used);localStorage.setItem('mz_test_a',JSON.stringify(f))}}}catch(e){}</script>
 <script>
 const K='mz_demo_v1',MODE=(typeof window!=='undefined'&&window.MZ_MODE)||'any',LK='mz_tlocal_x'+(MODE=='admin'?'_a':'');let S=null,ready=false,R=null,L={};
 try{L=JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){}
@@ -1370,19 +1370,42 @@ const WORKER="https://muzahid-pay.ataul205025.workers.dev",ADMIN="b3iTmdB7dxgMez
 const app=initializeApp({apiKey:"AIzaSyC3CuBMupitMITOQ7U_ZVSGFtWrTLVw0-g",authDomain:"muzahid-telecom-283e2.firebaseapp.com",projectId:"muzahid-telecom-283e2",appId:"1:1078236848441:web:dde137e92d5efd46c088e8"},"mz-test-admin"),auth=A.getAuth(app),db=getFirestore(app);
 const SHORT={Grameenphone:"GP"},FULL={GP:"Grameenphone"};
 const ERR={"auth/invalid-credential":"নম্বর বা পিন মিলছে না","auth/email-already-in-use":"এই নম্বরে আগেই অ্যাকাউন্ট আছে","auth/too-many-requests":"অনেকবার ভুল হয়েছে, পরে চেষ্টা করুন","auth/network-request-failed":"ইন্টারনেট সংযোগ দেখুন"};
-let stops=[],busy=0;
+let stops=[],busy=0,hold=0;
 async function api(path,body){
   const r=await fetch(WORKER+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,token:await auth.currentUser.getIdToken()})});
   const d=await r.json(); if(!r.ok) throw Error(d.error||"সমস্যা হয়েছে"); return d;
 }
-const toOrder=(d)=>{const o=d.data();return{fb:1,fid:d.id,id:o.at,no:"MT"+String(o.at).slice(-7),p:o.phone,type:"রিচার্জ",n:o.number,a:o.amount,op:SHORT[o.operator]||o.operator,tp:o.tp||"প্রিপেইড",cb:o.cb||0,s:o.status,d:o.at,at:o.decided}};
+const CATS=["packs","shop","banners","billT","faq"];
+function billOf(o){
+  const v=JSON.parse(o.v||"{}");v.am=o.billAmt;
+  const keep=bst;bst={co:o.co,ty:o.ty,v,img:o.img||null};
+  const L=blines();bst=keep;
+  // টাকার লাইনগুলো সার্ভারের হিসাব থেকে
+  for(const l of L){if(l[0]==="সার্ভিস চার্জ")l[1]=T(o.sc);if(l[0]==="মোট")l[1]=T(o.amount)}
+  return{cat:BCO[o.co].cat,co:o.co,ty:o.ty,lines:L,amt:o.billAmt,sc:o.sc,mob:v.mob,...(o.img?{img:o.img}:{})};
+}
+const toOrder=(d)=>{const o=d.data(),k=o.kind||"r";
+  const x={fb:1,fid:d.id,id:o.at,no:"MT"+String(o.at).slice(-7),p:o.phone,n:o.number,a:o.amount,s:o.status,d:o.at,at:o.decided,note:o.note||"",trx:o.trx||"",tok:o.tok||"",got:o.got||0,paid:o.paid||0};
+  if(k==="p")return{...x,type:(o.usePt?"প্যাক (পয়েন্ট): ":"প্যাক: ")+o.name,op:o.op,cb:o.cbl||0,gb:o.gb||0,min:o.mins||0,pt:o.usePt||0};
+  if(k==="b"&&BCO[o.co])return{...x,type:"বিল: "+BCO[o.co].n,bd:billOf(o)};
+  return{...x,type:"রিচার্জ",op:SHORT[o.operator]||o.operator,tp:o.tp||"প্রিপেইড",cbi:o.cb||0,rv:o.rv??(o.status==="no"?o.cb||0:0)};
+};
+
 const toDep=(d)=>{const o=d.data();return{fb:1,fid:d.id,id:o.at,no:"DP"+String(o.at).slice(-7),p:o.phone,m:o.method,a:o.amount,trx:o.trx,s:o.status,d:o.at,at:o.decided}};
-const redraw=()=>{save();const e=document.activeElement;if(!(e&&/INPUT|SELECT|TEXTAREA/.test(e.tagName))&&!$("#modal").classList.contains("on"))render()};
-let users=[],orders=[],deps=[],last="",on=false,loaded=false;
+const redraw=()=>{save();if(hold)return;const e=document.activeElement;if(!(e&&/INPUT|SELECT|TEXTAREA/.test(e.tagName))&&!$("#modal").classList.contains("on"))render()};
+let users=[],orders=[],deps=[],refs=[],reqs=[],used=[],last="",on=false,loaded=false;
+const toRef=d=>{const o=d.data();return{id:o.d,fid:d.id,by:o.byPhone,p:o.phone,s:o.s,d:o.d,pt:o.pt||0,at:o.at}};
+const toReq=d=>{const o=d.data();return{id:o.d,fid:d.id,p:o.phone,type:o.type,s:o.s,d:o.d}};
+function marks(){
+  for(const c of S.coupons||[]) c.used=used.filter(x=>x.kind==="c"&&x.code===c.code).map(x=>x.phone);
+  for(const v of S.vouchers||[]){const x=used.find(x=>x.kind==="v"&&x.code===v.code);v.used=x?x.phone:"";if(x)v.ud=x.d}
+}
+// কুপন ও ভাউচার কোড গোপন জায়গায় থাকে, গ্রাহক পড়তে পারে না
+const SECRET={coupons:x=>({code:x.code,amt:x.amt}),vouchers:x=>({id:x.id,code:x.code,amt:x.amt,d:x.d,sn:x.sn,exp:x.exp||0})};
 function apply(){
   if(!on) return;
   S.users=[...S.users.filter(x=>x.admin),...users.filter(u=>!S.users.some(a=>a.admin&&a.p===u.p))];
-  S.orders=orders;S.deps=deps;redraw();
+  S.orders=orders;S.deps=deps;S.refs=refs;S.reqs=reqs;marks();redraw();
 }
 function stop(){stops.forEach(f=>f());stops=[];on=false}
 A.onAuthStateChanged(auth,async u=>{
@@ -1392,11 +1415,23 @@ A.onAuthStateChanged(auth,async u=>{
   S.me=S.users.find(x=>x.admin).p;tab="dash";save();render();
   const fail=()=>toast("ডাটা পড়া যায়নি। Firestore Rules দেখুন","err");
   try{const c=await getDoc(doc(db,"config","app"));if(c.exists())Object.assign(S.cfg,JSON.parse(c.data().json))}catch(e){return fail()}
+  try{for(const k of CATS){const c=await getDoc(doc(db,"config",k));if(c.exists()){S[k]=JSON.parse(c.data().json);lastC[k]=c.data().json}}}catch(e){return fail()}
+  try{for(const k in SECRET){const c=await getDoc(doc(db,"private",k));if(c.exists()){S[k]=JSON.parse(c.data().json);lastC[k]=c.data().json}}}catch(e){return fail()}
+  stops.push(onSnapshot(collection(db,"used"),s=>{used=s.docs.map(d=>d.data());apply()},fail));
+  stops.push(onSnapshot(collection(db,"refs"),s=>{refs=s.docs.map(toRef).sort((a,b)=>b.d-a.d);apply()},fail));
+  stops.push(onSnapshot(collection(db,"reqs"),s=>{reqs=s.docs.map(toReq).sort((a,b)=>b.d-a.d);apply()},fail));
   loaded=true;
-  stops.push(onSnapshot(collection(db,"users"),s=>{users=s.docs.map(d=>d.data()).filter(x=>x.phone).map(x=>({p:x.phone,name:x.name,bal:x.balance||0,pts:x.pts||0,pl:x.pl||0,ref:x.ref,c:x.created,blk:0,data:0,min:0,sms:0,last:""}));apply()},fail));
+  stops.push(onSnapshot(collection(db,"users"),s=>{users=s.docs.map(d=>d.data()).filter(x=>x.phone).map(x=>({p:x.phone,name:x.name,bal:x.balance||0,pts:x.pts||0,pl:x.pl||0,ref:x.ref,c:x.created,blk:x.blk||0,br:x.br||"",loan:x.loan||0,rs:x.rs||0,com:x.com||0,sc:x.sc||0,data:x.data||0,min:x.min||0,sms:0,last:""}));apply()},fail));
   stops.push(onSnapshot(collection(db,"orders"),s=>{orders=s.docs.map(toOrder).sort((a,b)=>b.d-a.d);apply()},fail));
   stops.push(onSnapshot(collection(db,"deps"),s=>{deps=s.docs.map(toDep).sort((a,b)=>b.d-a.d);apply()},fail));
 });
+// প্যাক, শপ, ব্যানার বদলালে গ্রাহকদের জন্য প্রকাশ
+const lastC={};
+setInterval(()=>{if(!on||!loaded)return;for(const k of CATS){const j=JSON.stringify(Object.values(S[k]||[]));if(j===lastC[k])continue;lastC[k]=j;
+  if(new Blob([j]).size>1000000){toast("ছবিগুলো বেশি বড়, "+k+" সেভ হয়নি","err");continue}
+  setDoc(doc(db,"config",k),{json:j}).catch(()=>{lastC[k]="";toast("সেভ হয়নি","err")})}},2000);
+setInterval(()=>{if(!on||!loaded)return;for(const k in SECRET){const j=JSON.stringify(Object.values(S[k]||[]).map(SECRET[k]));if(j===lastC[k])continue;lastC[k]=j;
+  setDoc(doc(db,"private",k),{json:j}).catch(()=>{lastC[k]="";toast("সেভ হয়নি","err")})}},2000);
 // সেটিং বদলালে গ্রাহকদের জন্য প্রকাশ
 setInterval(()=>{if(!on||!loaded)return;const j=JSON.stringify(S.cfg);if(j===last)return;last=j;setDoc(doc(db,"config","app"),{json:j}).catch(()=>{last="";toast("সেটিং সেভ হয়নি","err")})},2000);
 login=async()=>{
@@ -1407,9 +1442,22 @@ login=async()=>{
 out=()=>{S.me=null;save();render();A.signOut(auth)};
 dec=(id,ok)=>{const d=deps.find(x=>x.id==id);if(!d||busy)return;if(!confirm((ok?"অনুমোদন":"বাতিল")+" করবেন? ৳"+d.a+" · "+d.trx))return;busy=1;
   api("/dep-decide",{id:d.fid,ok}).then(()=>toast("হয়েছে","ok")).catch(e=>toast(e.message,"err")).finally(()=>busy=0)};
-ordDo=(id,st)=>{const o=orders.find(x=>x.id==id);if(!o||busy)return;if(st!=="proc"&&!confirm((st==="ok"?"সম্পন্ন":"ব্যর্থ")+" করবেন? "+o.n+" · ৳"+o.a))return;busy=1;
-  api("/decide",{id:o.fid,status:st}).then(()=>{toast("হয়েছে","ok");cl()}).catch(e=>toast(e.message,"err")).finally(()=>busy=0)};
+ordDo=(id,st)=>{const o=orders.find(x=>x.id==id);if(!o||busy||o.s==="ok"||o.s==="no")return;
+  if(st==="ok"&&o.bd&&!o.trx)return billOk(id);
+  let note="";
+  if(st!=="proc"){note=(st==="ok"&&o.bd)?(o.note||""):prm(st==="ok"?"নোট লিখুন (ঐচ্ছিক)":"ব্যর্থ হওয়ার কারণ লিখুন (গ্রাহক দেখবেন)");if(note===null)return}
+  busy=1;
+  api("/decide",{id:o.fid,status:st,note,trx:o.bd?o.trx:"",tok:o.bd?o.tok:""}).then(()=>{toast("হয়েছে","ok");cl()}).catch(e=>toast(e.message,"err")).finally(()=>busy=0)};
 const soon=()=>toast("টেস্ট ভার্সনে এই অংশ এখনো যুক্ত হয়নি","err");
-adj=addb=blk=soon;
+// ---- অ্যাডমিনের ব্যালেন্স, ব্যান, রিসেলার, আবেদন, রেফারেল ----
+const act=(path,body)=>{if(busy)return;busy=1;api(path,body).then(()=>toast("হয়েছে","ok")).catch(e=>toast(e.message,"err")).finally(()=>busy=0)};
+addb=p=>{const a=+$('#a_'+p).value;if(!a)return toast('টাকার পরিমাণ লিখুন');act('/adm-user',{phone:p,amount:a})};
+blk=p=>{const u=S.users.find(x=>x.p===p);if(!u||u.admin)return;let r='';if(!u.blk){r=prm('ব্যান করার কারণ (গ্রাহক দেখবেন, ঐচ্ছিক)','');if(r===null)return}act('/adm-user',{phone:p,blk:u.blk?0:1,br:r})};
+togrs=p=>{const u=S.users.find(x=>x.p===p);if(u)act('/adm-user',{phone:p,rs:u.rs?0:1})};
+pop=p=>{const a=Math.round(+prm('পয়েন্ট (+ যোগ / − কর্তন)')),r=a&&prm('কারণ লিখুন');if(a&&r!==null)act('/adm-user',{phone:p,points:a,reason:r})};
+reqDo=(id,ok)=>{const r=S.reqs.find(x=>x.id==id);if(r)act('/adm-req',{id:r.fid,ok})};
+refDo2=(id,ok)=>{const r=S.refs.find(x=>x.id==id);if(r)act('/adm-ref',{id:r.fid,ok:!!ok})};
+adj=drf=rpin=msg=soon;
+
 </script>
 </body></html>

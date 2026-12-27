@@ -1308,7 +1308,7 @@ function savetk(){if(!need(['support','order']))return;S.cfg=Object.assign({},S.
 function render(){const a=$('#app'),u=me();
 
 if(!ready){a.innerHTML='<div style="padding:90px 20px;text-align:center;color:var(--m)"><img src="'+LGC+'" width="110" height="110" alt=""><p style="margin-top:10px">লোড হচ্ছে…</p></div>';return}if(u&&MODE!='any'&&((MODE=='admin')!=!!u.admin)){S.me=null;try{localStorage.setItem(LK,JSON.stringify({me:null,dark:S.dark}))}catch(e){}return render()}if(u&&u.devs&&!Object.values(u.devs).some(d=>d.id==DEV)){S.me=null;try{localStorage.setItem(LK,JSON.stringify({me:null,dark:S.dark}))}catch(e){}return render()}
-if(!u){if(fp){a.innerHTML=fpView();return}a.innerHTML=`<div class="lg"><img src="${LGC}" alt="MUZAHID TELECOM" style="display:block;width:150px;height:150px;margin:0 auto 6px"><h1 style="text-align:center;font-size:24px">MUZAHID TELECOM${MODE=='admin'?' ⚙':''}</h1><p style="text-align:center">${MODE=='admin'?'অ্যাডমিন প্যানেল':'রিচার্জ, প্যাক আর ডিপোজিট এক জায়গায়'}</p>${reg?'<input id="nm" placeholder="আপনার নাম">':''}<input id="ph" inputmode="numeric" maxlength="11" placeholder="মোবাইল নম্বর (01XXXXXXXXX)"><input id="pi" type="password" inputmode="numeric" maxlength="6" placeholder="৬ সংখ্যার পিন">${reg?'':''}<button class="bt" style="width:100%;margin-top:8px" onclick="login()">${reg?'অ্যাকাউন্ট খুলুন':'লগইন করুন'}</button><button class="bt o" style="width:100%;margin-top:8px;${MODE=='admin'?'display:none':''}" onclick="reg=!reg;render()">${reg?'আগে থেকেই অ্যাকাউন্ট আছে':'নতুন অ্যাকাউন্ট খুলুন'}</button>${reg?'':'<div style="text-align:center;margin-top:16px;color:var(--plink);cursor:pointer" onclick="fp=1;render()">পিন ভুলে গেছেন?</div>'}</div>`;return}
+if(!u){if(fp){a.innerHTML=fpView();return}a.innerHTML=`<div class="lg"><img src="${LGC}" alt="MUZAHID TELECOM" style="display:block;width:150px;height:150px;margin:0 auto 6px"><h1 style="text-align:center;font-size:24px">MUZAHID TELECOM${MODE=='admin'?' ⚙':''}</h1><p style="text-align:center">${MODE=='admin'?'অ্যাডমিন প্যানেল':'রিচার্জ, প্যাক আর ডিপোজিট এক জায়গায়'}</p>${reg?'<input id="nm" placeholder="আপনার নাম">':''}<input id="ph" inputmode="numeric" maxlength="11" placeholder="মোবাইল নম্বর (01XXXXXXXXX)"><input id="pi" type="password" inputmode="numeric" maxlength="6" placeholder="৬ সংখ্যার পিন">${reg?'<input id="rf" value="'+esc(pre)+'" placeholder="রেফারেল কোড (ঐচ্ছিক)">':''}<button class="bt" style="width:100%;margin-top:8px" onclick="login()">${reg?'অ্যাকাউন্ট খুলুন':'লগইন করুন'}</button><button class="bt o" style="width:100%;margin-top:8px;${MODE=='admin'?'display:none':''}" onclick="reg=!reg;render()">${reg?'আগে থেকেই অ্যাকাউন্ট আছে':'নতুন অ্যাকাউন্ট খুলুন'}</button>${reg?'':'<div style="text-align:center;margin-top:16px;color:var(--plink);cursor:pointer" onclick="fp=1;render()">পিন ভুলে গেছেন?</div>'}</div>`;return}
 if(u&&!u.admin)pexp(u);let h='';
 if(u.admin){h=adm(u)}
 else{
@@ -1369,27 +1369,57 @@ const WORKER="https://muzahid-pay.ataul205025.workers.dev",ADMIN="b3iTmdB7dxgMez
 const app=initializeApp({apiKey:"AIzaSyC3CuBMupitMITOQ7U_ZVSGFtWrTLVw0-g",authDomain:"muzahid-telecom-283e2.firebaseapp.com",projectId:"muzahid-telecom-283e2",appId:"1:1078236848441:web:dde137e92d5efd46c088e8"},"mz-test-user"),auth=A.getAuth(app),db=getFirestore(app);
 const SHORT={Grameenphone:"GP"},FULL={GP:"Grameenphone"};
 const ERR={"auth/invalid-credential":"নম্বর বা পিন মিলছে না","auth/email-already-in-use":"এই নম্বরে আগেই অ্যাকাউন্ট আছে","auth/too-many-requests":"অনেকবার ভুল হয়েছে, পরে চেষ্টা করুন","auth/network-request-failed":"ইন্টারনেট সংযোগ দেখুন"};
-let stops=[],busy=0;
+let stops=[],busy=0,hold=0;
 async function api(path,body){
   const r=await fetch(WORKER+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,token:await auth.currentUser.getIdToken()})});
   const d=await r.json(); if(!r.ok) throw Error(d.error||"সমস্যা হয়েছে"); return d;
 }
-const toOrder=(d)=>{const o=d.data();return{fb:1,fid:d.id,id:o.at,no:"MT"+String(o.at).slice(-7),p:o.phone,type:"রিচার্জ",n:o.number,a:o.amount,op:SHORT[o.operator]||o.operator,tp:o.tp||"প্রিপেইড",cb:o.cb||0,s:o.status,d:o.at,at:o.decided}};
+const CATS=["packs","shop","banners","billT","faq"];
+function billOf(o){
+  const v=JSON.parse(o.v||"{}");v.am=o.billAmt;
+  const keep=bst;bst={co:o.co,ty:o.ty,v,img:o.img||null};
+  const L=blines();bst=keep;
+  // টাকার লাইনগুলো সার্ভারের হিসাব থেকে
+  for(const l of L){if(l[0]==="সার্ভিস চার্জ")l[1]=T(o.sc);if(l[0]==="মোট")l[1]=T(o.amount)}
+  return{cat:BCO[o.co].cat,co:o.co,ty:o.ty,lines:L,amt:o.billAmt,sc:o.sc,mob:v.mob,...(o.img?{img:o.img}:{})};
+}
+const toOrder=(d)=>{const o=d.data(),k=o.kind||"r";
+  const x={fb:1,fid:d.id,id:o.at,no:"MT"+String(o.at).slice(-7),p:o.phone,n:o.number,a:o.amount,s:o.status,d:o.at,at:o.decided,note:o.note||"",trx:o.trx||"",tok:o.tok||"",got:o.got||0,paid:o.paid||0};
+  if(k==="p")return{...x,type:(o.usePt?"প্যাক (পয়েন্ট): ":"প্যাক: ")+o.name,op:o.op,cb:o.cbl||0,gb:o.gb||0,min:o.mins||0,pt:o.usePt||0};
+  if(k==="b"&&BCO[o.co])return{...x,type:"বিল: "+BCO[o.co].n,bd:billOf(o)};
+  return{...x,type:"রিচার্জ",op:SHORT[o.operator]||o.operator,tp:o.tp||"প্রিপেইড",cbi:o.cb||0,rv:o.rv??(o.status==="no"?o.cb||0:0)};
+};
+
 const toDep=(d)=>{const o=d.data();return{fb:1,fid:d.id,id:o.at,no:"DP"+String(o.at).slice(-7),p:o.phone,m:o.method,a:o.amount,trx:o.trx,s:o.status,d:o.at,at:o.decided}};
-const redraw=()=>{save();const e=document.activeElement;if(!(e&&/INPUT|SELECT|TEXTAREA/.test(e.tagName))&&!$("#modal").classList.contains("on"))render()};
-let uid=null,phone=null,me_={},orders=[],deps=[],rid=crypto.randomUUID(),pin6="";
+const redraw=()=>{save();if(hold)return;const e=document.activeElement;if(!(e&&/INPUT|SELECT|TEXTAREA/.test(e.tagName))&&!$("#modal").classList.contains("on"))render()};
+let uid=null,phone=null,me_={},orders=[],deps=[],rid=crypto.randomUUID(),pin6="",leds=[],refs=[],reqs=[];
+const toRef=d=>{const o=d.data();return{id:o.d,fid:d.id,by:o.byPhone,p:o.phone,name:o.name,s:o.s,d:o.d,pt:o.pt||0,at:o.at}};
+const toReq=d=>{const o=d.data();return{id:o.d,fid:d.id,p:o.phone,type:o.type,s:o.s,d:o.d}};
 function apply(){
   if(!uid) return;
   let u=S.users.find(x=>x.p===phone);
   if(!u){u={p:phone,name:phone,c:Date.now(),data:0,min:0,sms:0,fa:0,blk:0,last:""};S.users.push(u)}
-  Object.assign(u,{bal:me_.balance||0,pts:me_.pts||0,pl:me_.pl||0,name:me_.name||phone,ref:me_.ref||""});
+  Object.assign(u,{loan:me_.loan||0,vf:me_.vf||0,st:me_.st||0,last:me_.last||"",sp:me_.sp||"",scr:me_.scr>0?{a:me_.scr}:undefined,blk:me_.blk||0,br:me_.br||"",rs:me_.rs||0,com:me_.com||0,sc:me_.sc||0,data:me_.data||0,min:me_.min||0,bal:me_.balance||0,pts:me_.pts||0,pl:me_.pl||0,name:me_.name||phone,ref:me_.ref||""});
   delete u.devs; delete u.admin;
   if(pin6){u.pin=mkSec(pin6);u.pk=6;pin6=""}
   S.orders=orders; S.deps=deps;
-  const tx=[];
-  for(const o of orders){tx.push({p:phone,t:"রিচার্জ",n:o.n,a:-o.a,d:o.d,o:o.id});
-    if(o.cb) tx.push({p:phone,t:"ক্যাশব্যাক",n:o.n+" · "+o.no,a:o.cb,d:o.d+1,o:o.id});
-    if(o.s==="no") tx.push({p:phone,t:"রিফান্ড",n:o.n+" · "+o.no,a:o.a-o.cb,d:o.at||o.d+2,o:o.id})}
+  const tx=[],ptx=[];
+  for(const o of orders){
+    if(o.a>0) tx.push({p:phone,t:o.type,n:o.n,a:-o.a,d:o.d,o:o.id});
+    if(o.cbi) tx.push({p:phone,t:"ক্যাশব্যাক",n:o.n+" · "+o.no,a:o.cbi,d:o.d+1,o:o.id});
+    if(o.pt) ptx.push({id:o.d,p:phone,a:-o.pt,n:"প্যাক কিনতে ব্যবহার",k:"use",d:o.d});
+    if(o.s==="ok"&&o.paid) tx.push({p:phone,t:"ক্যাশব্যাক",n:o.n,a:o.paid,d:o.at,o:o.id});
+    if(o.got) ptx.push({id:o.at,p:phone,a:o.got,n:o.type+" ("+o.no+")",k:"ord",d:o.at});
+    if(o.s==="no"){ if(o.a>0) tx.push({p:phone,t:"রিফান্ড",n:o.n+" · "+o.no,a:o.a,d:o.at||o.d+2,o:o.id});
+      if(o.rv) tx.push({p:phone,t:"ক্যাশব্যাক ফেরত",n:o.no,a:-o.rv,d:(o.at||o.d)+3,o:o.id});
+      if(o.pt) ptx.push({id:o.at,p:phone,a:o.pt,n:"রিফান্ড (পয়েন্ট ফেরত)",k:"ref",d:o.at}) }
+  }
+  if(me_.wbp) ptx.push({id:me_.created,p:phone,a:me_.wbp,n:"ওয়েলকাম বোনাস",k:"wb",d:me_.created});
+  for(const e of leds){ if(e.a) tx.push({p:phone,t:e.t,n:e.n,a:e.a,d:e.d}); if(e.p) ptx.push({id:e.d,p:phone,a:e.p,n:e.k==="conv"?"ওয়ালেটে রূপান্তর":e.t,k:e.k,d:e.d}) }
+  S.refs=refs;S.reqs=reqs;
+  for(const r of refs) if(!S.users.some(x=>x.p===r.p)) S.users.push({p:r.p,name:r.name,stub:1,bal:0,pts:0});
+  S.ptx=ptx.sort((a,b)=>b.d-a.d);
+  if(u.blk){banShow=phone;S.me=null;save();render();A.signOut(auth);return}
   for(const d of deps) if(d.s==="ok") tx.push({p:phone,t:"ডিপোজিট",n:d.m+" · "+d.trx,a:d.a,d:d.at||d.d});
   if(me_.wb) tx.push({p:phone,t:"ওয়েলকাম বোনাস",n:"নতুন অ্যাকাউন্ট",a:me_.wb,d:me_.created});
   S.tx=tx.sort((a,b)=>b.d-a.d).map(t=>({b:null,...t}));
@@ -1404,23 +1434,28 @@ async function verify(){
   try{await api("/verify",{invoice_id:txn});history.replaceState(null,"",location.pathname);toast("✓ টাকা যোগ হয়েছে","ok")}catch(e){toast(e.message,"err")}
 }
 A.onAuthStateChanged(auth,u=>{
-  stops.forEach(f=>f());stops=[];orders=[];deps=[];me_={};
+  stops.forEach(f=>f());stops=[];orders=[];deps=[];leds=[];refs=[];reqs=[];me_={};
   if(!u){uid=phone=null;if(S.me){S.me=null;save();render()}return}
   uid=u.uid;phone=u.email.split("@")[0];
   const fail=()=>toast("ডাটা পড়া যায়নি, ইন্টারনেট দেখুন","err");
   stops.push(onSnapshot(doc(db,"users",uid),s=>{me_=s.data()||{};apply()},fail));
   stops.push(onSnapshot(query(collection(db,"orders"),where("uid","==",uid)),s=>{orders=s.docs.map(toOrder).sort((a,b)=>b.d-a.d);apply()},fail));
   stops.push(onSnapshot(query(collection(db,"deps"),where("uid","==",uid)),s=>{deps=s.docs.map(toDep).sort((a,b)=>b.d-a.d);apply()},fail));
+  api("/profile",{}).catch(()=>{});
+  const mine=(col,key,fn)=>stops.push(onSnapshot(query(collection(db,col),where(key,"==",uid)),s=>{fn(s.docs);apply()},fail));
+  mine("led","uid",d=>leds=d.map(x=>x.data()));
+  mine("refs","by",d=>refs=d.map(toRef));
+  mine("reqs","uid",d=>reqs=d.map(toReq));
   verify();
 });
 login=async()=>{
   const p=$("#ph").value.trim(),pin=$("#pi").value.trim();
   if(!/^01[3-9]\d{8}$/.test(p)||!/^\d{6}$/.test(pin)) return toast("১১ সংখ্যার নম্বর ও ৬ সংখ্যার পিন দিন","err");
-  const name=reg?$("#nm").value.trim():"";
+  const name=reg?$("#nm").value.trim():"",rf=reg&&$("#rf")?$("#rf").value.trim():"";
   if(reg&&!name) return toast("আপনার নাম দিন","err");
   pin6=pin;
   try{
-    if(reg){await A.createUserWithEmailAndPassword(auth,p+"@muzahidtelecom.invalid",pin);reg=0;await api("/profile",{name})}
+    if(reg){await A.createUserWithEmailAndPassword(auth,p+"@muzahidtelecom.invalid",pin);reg=0;await api("/profile",{name,rf,dev:DEV})}
     else{await A.signInWithEmailAndPassword(auth,p+"@muzahidtelecom.invalid",pin);await api("/profile",{name:p})}
   }catch(e){toast(e.code?ERR[e.code]||"হয়নি: "+e.code:e.message,"err")}
 };
@@ -1440,6 +1475,39 @@ window.fbPay=async()=>{
   busy=0;
 };
 const soon=()=>toast("টেস্ট ভার্সনে এই অংশ এখনো যুক্ত হয়নি","err");
-buy=buyp=buyProd=bconfirm=getloan=payloan=redeem=cpn=conv=xfer=wdcom=scratch=spin=chk=reqUp=soon;
+// ---- প্যাক ও বিল: আগের একই নিশ্চিতকরণ বক্স, শুধু অর্ডার সার্ভারে যায় ----
+function send(path,body,done){
+  if(busy) return; busy=1; toast("অর্ডার হচ্ছে…");
+  api(path,{...body,rid}).then(()=>{rid=crypto.randomUUID();done&&done();tn="";toast("✓ অর্ডার জমা হয়েছে","ok");go("hist")}).catch(e=>toast(e.message,"err")).finally(()=>busy=0);
+}
+buy=id=>{const k=S.packs.find(x=>x.id==id),e=pe(k);ask(esc(k.name)+' — '+T(e.price)+'<br><small style="color:var(--m)">যে নম্বরে প্যাক চান</small>',()=>{const n=$('#ex').value.trim(),u=me(),e2=pe(k);if(!/^01[3-9]\d{8}$/.test(n))return toast('সঠিক অপারেটরের ১১ সংখ্যার নম্বর দিন');if(u.bal<e2.price)return toast('ব্যালেন্স কম, আগে ডিপোজিট করুন');send('/pack',{id:k.id,number:n,price:e2.price})},1)};
+buyp=id=>{const k=S.packs.find(x=>x.id==id);ask(esc(k.name)+' — 💎 '+k.pt+' পয়েন্ট<br><small style="color:var(--m)">যে নম্বরে প্যাক চান</small>',()=>{const n=$('#ex').value.trim(),u=me();if(!/^01[3-9]\d{8}$/.test(n))return toast('সঠিক অপারেটরের ১১ সংখ্যার নম্বর দিন');if((u.pts||0)<k.pt)return toast('পয়েন্ট কম, দরকার '+k.pt);send('/pack',{id:k.id,number:n,points:1})},1)};
+bconfirm=()=>{const u=me(),a=+bst.v.am,sc=bchg(bst.co,a),tot=+(a+sc).toFixed(2);if(u.bal<tot)return toast('ব্যালেন্স কম, আগে ডিপোজিট করুন','err');const cn=BCO[bst.co].n;ask(`<span class="ah">বিল অর্ডার নিশ্চিত করুন</span><small class="as">${esc(cn)} · ${TYL[bst.ty]} · ${T(tot)} কাটা হবে</small>`,()=>{
+  if(me().bal<tot)return toast('ব্যালেন্স কম','err');
+  const co=bst.co,ty=bst.ty,v=Object.assign({},bst.v),img=bst.img,doSv=bst.sv;
+  send('/bill',{co,ty,amount:a,total:tot,v,img:img&&imgOK(img)?img:""},()=>{
+    if(doSv){const uu=me();uu.sv=(uu.sv||[]).filter(x=>!(x.co==co&&x.ac==v.ac&&x.ty==ty));const keep={};if(v.nm)keep.nm=v.nm;uu.sv.unshift({id:'s'+Date.now(),co,ty,ac:v.ac,v:keep});uu.sv=uu.sv.slice(0,20);save()}
+    bst=BRST();
+  });
+})};
+CATS.forEach(k=>onSnapshot(doc(db,"config",k),s=>{try{S[k]=JSON.parse(s.data().json);redraw()}catch(e){}},()=>{}));
+// ---- ওয়ালেটের বাকি কাজ: আগের একই বক্স ও বার্তা, হিসাব সার্ভারে ----
+const act=(path,body,msg,done)=>{if(busy)return;busy=1;api(path,body).then(r=>{done&&done(r);toast(typeof msg==="function"?msg(r):msg,"ok")}).catch(e=>toast(e.message,"err")).finally(()=>busy=0)};
+getloan=()=>{const u=me(),a=Math.floor(+$('#la').value),av=lim(u)-(u.loan||0);if(!S.cfg.loanOn)return toast('লোন সেবা বন্ধ আছে');if(!(a>=5)||a>av)return toast('৫ থেকে '+T(av)+' এর মধ্যে দিন');ask('লোন '+T(a),()=>act('/loan',{amount:a},T(a)+' লোন পেয়েছেন ✓'))};
+payloan=()=>{const u=me();if(Math.min(u.bal,u.loan||0)<=0)return toast('ব্যালেন্সে টাকা নেই');act('/payloan',{},'লোন পরিশোধ হয়েছে ✓')};
+conv=()=>{const u=me(),c=S.cfg,pp=+c.ptConvPts||100,tk=+c.ptConvTk||10,mn=+c.ptMin||pp,mx=+c.ptMax||1e9;if(!+c.ptOn)return toast('পয়েন্ট সেবা এখন বন্ধ আছে');const n=Math.floor(+($('#cv').value||u.pts)/pp)*pp;if(n<mn)return toast('কমপক্ষে '+mn+' পয়েন্ট রূপান্তর করতে হবে');if(n>u.pts)return toast('আপনার পয়েন্ট কম');if(n>mx)return toast('একবারে সর্বোচ্চ '+mx+' পয়েন্ট রূপান্তর করা যায়');const t=n/pp*tk;ask(n+' পয়েন্ট = '+T(t),()=>act('/conv',{points:n},T(t)+' ব্যালেন্সে যোগ হয়েছে ✓'))};
+redeem=()=>{const c=($('#vc').value||'').replace(/\s/g,'');if(!c)return toast('কোড সঠিক নয়','err');act('/voucher',{code:c},r=>T(r.a)+' ব্যালেন্সে যোগ হয়েছে ✓')};
+cpn=()=>{const c=$('#cp').value.trim().toUpperCase();if(!c)return toast('কুপন কোড সঠিক নয়');act('/coupon',{code:c},r=>T(r.a)+' বোনাস পেয়েছেন ✓')};
+xfer=()=>{const n=$('#tn').value.trim(),a=+$('#ta').value,u=me();if(!/^01[3-9]\d{8}$/.test(n)||n===u.p)return toast('প্রাপকের নম্বর সঠিক নয়');if(a<10||a>u.bal)return toast('পরিমাণ ঠিক নেই বা ব্যালেন্স কম');ask(`${n} নম্বরে ${T(a)} পাঠান`,()=>act('/xfer',{to:n,amount:a},'ট্রান্সফার সফল ✓'))};
+wdcom=()=>{if((me().com||0)<1)return toast('কমপক্ষে ৳১ কমিশন জমতে হবে');act('/wdcom',{},'ব্যালেন্সে যোগ হয়েছে ✓')};
+reqUp=()=>act('/requp',{},'আবেদন জমা হয়েছে, অ্যাডমিন যাচাই করবেন');
+chk=()=>act('/checkin',{},r=>'+'+r.p+' পয়েন্ট ('+r.st+' দিনের স্ট্রিক) ✓');
+scratch=()=>{const u=me();if(u.scr){hold=0;return render()}if(!(u.sc>0))return toast('কোনো স্ক্র্যাচ কার্ড নেই','err');if(busy)return;busy=1;hold=0;api('/scratch',{}).catch(e=>toast(e.message,'err')).finally(()=>busy=0)};
+scReveal=()=>{const u=me();if(!u||!u.scr)return;const a=+u.scr.a;delete u.scr;me_.scr=0;hold=1;setTimeout(()=>{hold=0},8000);api('/reveal',{}).catch(e=>toast(e.message,'err'));const c=$('#scc'),w=$('#scw'),sct=$('#sct'),b=$('#scs');if(c){c.style.transition='opacity .5s';c.style.opacity='0';c.style.pointerEvents='none';setTimeout(()=>{try{c.remove()}catch(e){}},600)}if(sct)sct.remove();if(b)b.remove();if(w)w.classList.add('won');toast('🎉 '+T(a)+' ব্যালেন্সে যোগ হয়েছে','ok');const n=$('#scn');if(n)n.innerHTML=`<button class="bt" style="width:100%;margin-top:12px" onclick="${u.sc>0?'scratch()':'render()'}">${u.sc>0?'✨ আরেকটি কার্ড খুলুন ('+u.sc+'টি বাকি)':'ঠিক আছে'}</button>`};
+spin=()=>{const u=me(),d=new Date().toDateString();if(S.cfg.spOn===0||S.cfg.spOn==='0')return toast('স্পিন এখন বন্ধ আছে','err');if(u.sp===d)return toast('আজকের স্পিন শেষ, কাল আবার চেষ্টা করুন');if(busy)return;busy=1;hold=1;
+  api('/spin',{}).then(r=>{u.sp=d;wd+=1080+(360-(r.i*60+30));const w=$('#wh');if(w)w.style.transform=`rotate(${wd}deg)`;
+    setTimeout(()=>{hold=0;busy=0;toast(r.v?`অভিনন্দন! ${r.t=='tk'?T(r.v):r.v+' পয়েন্ট'} জিতলেন`:'এবার কিছু পাননি, কাল আবার চেষ্টা করুন');redraw()},3100)}).catch(e=>{hold=0;busy=0;toast(e.message,'err')})};
+reqNum=chpin=fpreq=chSend=soon;
+
 </script>
 </body></html>
