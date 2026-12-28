@@ -1922,5 +1922,72 @@ window.perksSave=()=>{const g=id=>document.getElementById(id).value.trim(),n=id=
 const sendPush0=sendPush;
 sendPush=()=>{const id=(S.push[0]||{}).id;sendPush0();if((S.push[0]||{}).id===id)return;
   setTimeout(async()=>{try{let page="",sent=0;do{const r=await api('/adm-push',{page});sent+=r.sent;page=r.next}while(page);toast('✓ '+sent+'টি ফোনে পাঠানো হয়েছে','ok')}catch(e){toast(e.message,'err')}},5000)};
+
+// ---- ২৪ ফিচার: অ্যাডমিন প্যানেল ----
+const elx=h=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild};
+const sheet=h=>{const m=$('#modal');m.innerHTML=`<div style="max-height:80vh;overflow:auto">${h}<button class="bt o" style="width:100%;margin-top:10px" onclick="cl()">বন্ধ করুন</button></div>`;m.classList.add('on')};
+window.cl=cl;
+const sg=(k,v)=>{try{return v===undefined?sessionStorage.getItem(k):sessionStorage.setItem(k,v)}catch(e){return null}};
+// অথেনটিকেটর কোড: সার্ভার চাইলে জিজ্ঞেস করা হয়
+const api0=api;api=async function(path,body){
+  const go_=()=>api0(path,{...body,ok2:sg('mz_ok2')||undefined});
+  try{return await go_()}catch(e){if(e.message!=='অথেনটিকেটর কোড দিন')throw e;
+    const code=prm('অথেনটিকেটর অ্যাপের ৬ সংখ্যার কোড দিন','');if(!code)throw e;
+    const r=await api0('/x',{op:'otp',code:code.trim()});sg('mz_ok2',r.key);return go_()}};
+window.otpStart=async()=>{try{const st=await api('/x',{op:'otp-state'});
+  if(st.on){const c=prm('বন্ধ করতে এখনকার ৬ সংখ্যার কোড দিন','');if(!c)return;await api('/x',{op:'otp-off',code:c.trim()});return toast('দ্বিতীয় ধাপ বন্ধ হলো','ok')}
+  const r=await api('/x',{op:'otp-new'}),url='otpauth://totp/MUZAHID%20TELECOM:admin?secret='+r.s+'&issuer=MUZAHID%20TELECOM';
+  sheet(`<b>দ্বিতীয় ধাপ চালু করুন</b><small style="display:block;line-height:1.8">১. ফোনে Google Authenticator ইনস্টল করুন<br>২. নিচের বাটন চাপুন, অথবা "Enter a setup key" দিয়ে কী লিখুন<br>৩. অ্যাপে যে ৬ সংখ্যা আসবে তা নিচে দিন</small><p style="word-break:break-all;font-size:16px"><b>${r.s.match(/.{4}/g).join(' ')}</b></p><a class="bt o" style="display:block;text-align:center" href="${url}">Authenticator-এ যোগ করুন</a><input id="otc" inputmode="numeric" maxlength="6" placeholder="৬ সংখ্যার কোড"><button class="bt" style="width:100%" onclick="otpOn()">চালু করুন</button>`)}catch(e){toast(e.message,'err')}};
+window.otpOn=async()=>{try{const r=await api('/x',{op:'otp-on',code:$('#otc').value.trim()});sg('mz_ok2',r.key);cl();toast('দ্বিতীয় ধাপ চালু হলো ✓','ok')}catch(e){toast(e.message,'err')}};
+// কার্যকলাপ, রেটিং, স্টাফ রিপোর্ট
+const dt_=d=>new Date(+d).toLocaleString('bn-BD');
+window.logView=async()=>{try{const{list}=await api('/x',{op:'log'}),by={};list.forEach(x=>by[x.by]=(by[x.by]||0)+1);
+  sheet(`<b>👥 কে কতটি কাজ করেছেন (শেষ ১০০টি)</b>${Object.entries(by).map(([p,n])=>`<div class="row"><div>${esc(nm(p))}</div><b>${n}</b></div>`).join('')}<b>🧾 কার্যকলাপ</b>${list.map(x=>`<div class="row"><div>${esc(x.a)}<small>${esc(x.i||'')}<br>${esc(nm(x.by))} · ${dt_(x.d)}</small></div></div>`).join('')||'<small>এখনো কিছু নেই</small>'}`)}catch(e){toast(e.message,'err')}};
+window.rateView=async()=>{try{const{list}=await api('/x',{op:'ratings'}),av=list.length?(list.reduce((s,x)=>s+(+x.s),0)/list.length).toFixed(1):'—';
+  sheet(`<b>⭐ গ্রাহকের রেটিং · গড় ${av}</b>${list.map(x=>`<div class="row"><div>${'★'.repeat(+x.s)} <small>${esc(x.t||'')}<br>${esc(nm(x.phone))} · ${dt_(x.d)}</small></div></div>`).join('')||'<small>এখনো কোনো রেটিং নেই</small>'}`)}catch(e){toast(e.message,'err')}};
+// লাভের হিসাব (কমিশন % শুধু সার্ভারের গোপন জায়গায় থাকে)
+let PM={r:0,p:0,b:0};
+window.profitView=async()=>{try{const r=await api('/x',{op:'pm-get'});if(r.v)PM=JSON.parse(r.v)}catch(e){return toast(e.message,'err')}
+  const day=t=>new Date(t+216e5).toISOString().slice(0,10),today=day(Date.now()),month=today.slice(0,7);
+  const calc=f=>S.orders.filter(o=>o.s==='ok'&&f(day(o.d))).reduce((z,o)=>{const t=String(o.type),a=+o.a||0;
+    const g=t==='রিচার্জ'?a*PM.r/100-(+o.cbi||0):t.startsWith('প্যাক')?(a?a*PM.p/100-(+o.paid||0):0):a*PM.b/100+(+(o.bd&&o.bd.sc)||0);return{n:z.n+1,s:z.s+a,g:z.g+g}},{n:0,s:0,g:0});
+  const box=(l,x)=>`<div class="row"><div><b>${l}</b><small>${x.n}টি অর্ডার · বিক্রি ${T(x.s.toFixed(2))}</small></div><b>${T(x.g.toFixed(2))}</b></div>`;
+  sheet(`<b>💰 আনুমানিক লাভ</b>${box('আজ',calc(d=>d===today))}${box('এই মাস',calc(d=>d.startsWith(month)))}${box('সব মিলিয়ে',calc(()=>1))}<small>আপনি সরবরাহকারীর কাছ থেকে কত % কমিশন পান:</small>${[['r','রিচার্জ %'],['p','প্যাক %'],['b','বিল %']].map(([k,l])=>`<small>${l}</small><input id="pm_${k}" inputmode="decimal" value="${PM[k]}">`).join('')}<button class="bt" style="width:100%" onclick="pmSave()">সেভ করে হিসাব করুন</button>`)};
+window.pmSave=async()=>{PM={r:+$('#pm_r').value||0,p:+$('#pm_p').value||0,b:+$('#pm_b').value||0};try{await api('/x',{op:'pm-set',v:JSON.stringify(PM)});profitView()}catch(e){toast(e.message,'err')}};
+// অনেকদিন না আসা গ্রাহক
+window.idleView=()=>{const n=+S.cfg.idleDays||30,cut=Date.now()-n*864e5,L=S.users.filter(u=>!u.admin&&!u.blk&&!S.orders.some(o=>o.p===u.p&&o.d>cut)&&(!u.c||u.c<cut));
+  window.idleSend=async()=>{const t=$('#idm').value.trim();if(!t)return toast('বার্তা লিখুন');if(!confirm(Math.min(L.length,50)+' জনকে পাঠাবেন?'))return;let k=0;for(const u of L.slice(0,50)){try{await api('/adm-msg',{phone:u.p,t});k++}catch(e){toast(e.message,'err');break}}cl();toast(k+' জনকে পাঠানো হলো','ok')};
+  sheet(`<b>😴 ${n} দিন অর্ডার করেননি: ${L.length} জন</b>${L.slice(0,50).map(u=>`<div class="row"><div>${esc(u.name)}<small>${u.p}</small></div></div>`).join('')}<textarea id="idm" rows="3" maxlength="250">আপনাকে অনেকদিন দেখিনি! নতুন অফার দেখতে অ্যাপ খুলুন।</textarea><button class="bt" style="width:100%" onclick="idleSend()">প্রথম ৫০ জনকে অফার পাঠান</button>`)};
+// সেটিংস: সীমা, ছাড়, রিমাইন্ডার, দ্রুত উত্তর, সময়মতো নোটিশ
+const pad=t=>t?new Date(t+216e5).toISOString().slice(0,16):'';
+const QR_DEF='আসসালামু আলাইকুম, কীভাবে সাহায্য করতে পারি?\nআপনার অর্ডারটি দেখছি, একটু অপেক্ষা করুন।\nআপনার কাজ সম্পন্ন হয়েছে। ধন্যবাদ।\nট্রানজেকশন আইডিটি পাঠান।';
+const f24Card=()=>`<div class="cd"><b>🧰 ব্যবসার টুল</b>${[['profitView','💰 লাভের হিসাব'],['logView','🧾 কার্যকলাপ ও স্টাফ রিপোর্ট'],['rateView','⭐ রেটিং ও মতামত'],['idleView','😴 পুরনো গ্রাহক ফিরিয়ে আনুন'],['otpStart','🔐 দ্বিতীয় ধাপের কোড (চালু/বন্ধ)']].map(x=>`<button class="bt o" style="width:100%;margin-top:8px" onclick="${x[0]}()">${x[1]}</button>`).join('')}</div>
+<div class="cd"><b>⚙ সীমা ও রিমাইন্ডার</b><small>দিনে সর্বোচ্চ লেনদেন ৳ (০ = সীমা নেই)</small><input id="x_day" inputmode="numeric" value="${+S.cfg.dayMax||0}"><small>অর্ডার কত মিনিট পড়ে থাকলে সতর্কতা</small><input id="x_pend" inputmode="numeric" value="${+S.cfg.pendMin||10}"><small>প্যাকের সাধারণ মেয়াদ (দিন)</small><input id="x_pk" inputmode="numeric" value="${+S.cfg.pkDays||30}"><small>কত দিন না এলে পুরনো গ্রাহক</small><input id="x_idle" inputmode="numeric" value="${+S.cfg.idleDays||30}"><small>৭ লেভেলের প্যাক ছাড় % (কমা দিয়ে, প্রথম থেকে সপ্তম)</small><input id="x_disc" value="${esc((S.cfg.lvDisc||[0,0,0,0,0,0,0]).join(','))}"><small>চ্যাটের তৈরি উত্তর (প্রতি লাইনে একটি)</small><textarea id="x_qr" rows="5">${esc(S.cfg.qrep??QR_DEF)}</textarea><button class="bt" style="width:100%" onclick="x24Save()">সেভ করুন</button></div>
+<div class="cd"><b>📅 সময় ঠিক করে নোটিশ</b><input id="x_nt" maxlength="200" placeholder="নোটিশ বা অফার"><small>কখন থেকে</small><input id="x_ns" type="datetime-local"><small>কখন পর্যন্ত</small><input id="x_ne" type="datetime-local"><button class="bt" style="width:100%" onclick="schAdd()">যোগ করুন</button>${(S.cfg.sch||[]).map((x,i)=>`<div class="row"><div>${esc(x.t)}<small>${pad(x.st).replace('T',' ')} → ${pad(x.en).replace('T',' ')}</small></div><button class="bt o s" onclick="schDel(${i})">মুছুন</button></div>`).join('')}</div>`;
+const pk0=window.perksCard;window.perksCard=()=>pk0()+f24Card();
+const done_=()=>{document.activeElement&&document.activeElement.blur();save();render();toast('✓ সেভ হয়েছে','ok')};
+window.x24Save=()=>{if(!need([]))return;const n=id=>Math.max(0,+$('#'+id).value||0),d=$('#x_disc').value.split(',').map(v=>Math.min(50,Math.max(0,+v||0)));
+  Object.assign(S.cfg,{dayMax:n('x_day'),pendMin:n('x_pend')||10,pkDays:n('x_pk')||30,idleDays:n('x_idle')||30,lvDisc:[0,1,2,3,4,5,6].map(i=>d[i]||0),qrep:$('#x_qr').value.trim()});done_()};
+window.schAdd=()=>{if(!need([]))return;const t=$('#x_nt').value.trim(),p=v=>v?Date.parse(v+':00+06:00'):0;if(!t)return toast('নোটিশ লিখুন');S.cfg.sch=[...(S.cfg.sch||[]),{t,st:p($('#x_ns').value),en:p($('#x_ne').value)}].slice(-20);done_()};
+window.schDel=i=>{if(!need([]))return;S.cfg.sch=(S.cfg.sch||[]).filter((_,k)=>k!==i);done_()};
+window.qrPick=i=>{const c=$('#ci');if(!c)return;c.value=String(S.cfg.qrep??QR_DEF).split('\n').filter(Boolean)[i];c.dispatchEvent(new Event('input'));c.focus()};
+// চ্যাটে তৈরি উত্তর ও পড়ে থাকা অর্ডারের সতর্কতা
+function deco(){const u=me();if(!u)return;const c=document.querySelector('.chc');
+  if(c&&!c.querySelector('[data-x]'))c.insertAdjacentHTML('afterbegin',`<div data-x="qr" class="ch" style="overflow-x:auto">${String(S.cfg.qrep??QR_DEF).split('\n').filter(Boolean).map((t,i)=>`<span style="white-space:nowrap" onclick="qrPick(${i})">${esc(t.slice(0,22))}…</span>`).join('')}</div>`);
+  const m=+S.cfg.pendMin||10,n=S.orders.filter(o=>(o.s==='pending'||o.s==='proc')&&Date.now()-o.d>m*6e4).length;let b=document.getElementById('pnd');
+  if(!n){b?.remove();return}if(!b){b=elx('<button id="pnd" style="position:fixed;left:10px;right:10px;bottom:84px;z-index:9000;background:#b45309;color:#fff;border:0;padding:11px;border-radius:12px;font:inherit" onclick="go(\'ord\')"></button>');document.body.appendChild(b)}b.textContent=`⏰ ${n}টি অর্ডার ${m} মিনিটের বেশি পড়ে আছে`;b.style.display=tab==='ord'||document.querySelector('.chc')?'none':''}
+const rnd0=render;render=function(){const r=rnd0.apply(this,arguments);try{deco()}catch(e){console.error(e)}return r};
+setInterval(()=>{try{deco()}catch(e){}},3000);
+// অ্যাডমিনের ফিঙ্গারপ্রিন্ট লক
+const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
+const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))),un=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),rnd=()=>crypto.getRandomValues(new Uint8Array(32));
+let unlocked=0;
+const fpAsk=async()=>{try{await navigator.credentials.get({publicKey:{challenge:rnd(),allowCredentials:[{type:'public-key',id:un(LS.g('mz_afp'))}],userVerification:'required',timeout:60000}});return true}catch(e){return false}};
+window.fpToggle=async()=>{if(LS.g('mz_afp')){if(!await fpAsk())return;LS.s('mz_afp');return toast('ফিঙ্গারপ্রিন্ট লক বন্ধ হলো','ok')}
+  try{const c=await navigator.credentials.create({publicKey:{challenge:rnd(),rp:{name:'MUZAHID ADMIN'},user:{id:rnd(),name:'admin',displayName:'Admin'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});LS.s('mz_afp',b64(c.rawId));unlocked=1;toast('ফিঙ্গারপ্রিন্ট লক চালু হলো ✓','ok')}catch(e){toast('এই ফোনে চালু করা গেল না','err')}};
+window.fpUnlock=async()=>{if(await fpAsk()){unlocked=1;document.getElementById('fpl')?.remove()}};
+window.fpOut=()=>{LS.s('mz_afp');document.getElementById('fpl')?.remove();out()};
+setInterval(()=>{if(!auth.currentUser||unlocked||!LS.g('mz_afp')||document.getElementById('fpl'))return;document.body.appendChild(elx('<div id="fpl" style="position:fixed;inset:0;z-index:99999;background:#0b1220;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="font-size:64px">🔒</div><button class="bt" style="width:220px" onclick="fpUnlock()">👆 ফিঙ্গারপ্রিন্ট দিন</button><button class="bt o" style="width:220px" onclick="fpOut()">PIN দিয়ে লগইন করুন</button></div>'));fpUnlock()},700);
+const pk1=window.perksCard;window.perksCard=()=>`<div class="cd"><button class="bt o" style="width:100%" onclick="fpToggle()">👆 অ্যাডমিন ফিঙ্গারপ্রিন্ট লক (চালু/বন্ধ)</button></div>`+pk1();
 </script>
 </body></html>
