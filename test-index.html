@@ -3997,7 +3997,7 @@ const pvGet=()=>{try{return JSON.parse(localStorage.getItem("mz_pv"))||[]}catch(
 const pvSet=l=>{try{localStorage.setItem("mz_pv",JSON.stringify(l.slice(-5)))}catch(e){}};
 let pvBusy=false;
 async function verify(){
-  const q=new URLSearchParams(location.search),txn=q.get("transactionId");
+  const q=new URLSearchParams(location.search);let txn=q.get("transactionId");if(txn){let sn=[];try{sn=JSON.parse(localStorage.getItem("mz_seen"))||[]}catch(e){}if(sn.includes(txn)){history.replaceState(null,"",location.pathname);txn=null}else try{localStorage.setItem("mz_seen",JSON.stringify([...sn,txn].slice(-50)))}catch(e){}}
   if(txn){
     // ঠিকানা সাথে সাথে পরিষ্কার, যাতে রিফ্রেশে আবার না চলে
     history.replaceState(null,"",location.pathname);
@@ -4240,5 +4240,45 @@ let seen='';setInterval(()=>{const u=auth.currentUser;if(!u||seen===u.uid)return
 const rf=new URLSearchParams(location.search).get('ref');if(rf)LS.s('rfin',rf.slice(0,20));
 setInterval(()=>{const i=document.getElementById('rf'),c=LS.g('rfin');if(i&&c&&!i.value)i.value=c},1000);
 document.head.appendChild(elx('<style>.stp{display:flex;gap:4px;margin:6px 0}.stp span{flex:1;text-align:center;font-size:11px;padding:4px;border-radius:8px;background:rgba(128,128,128,.2)}.stp span.on{background:#16a34a;color:#fff}.stp span.no{background:#dc2626;color:#fff}#prn{display:none}@media print{body>*{display:none!important}#prn{display:block!important;color:#000;background:#fff;padding:16px}#prn table{width:100%;border-collapse:collapse;font-size:12px}#prn td,#prn th{border:1px solid #999;padding:4px;text-align:left}}</style>'));
+// ফিঙ্গারপ্রিন্ট থাকলে লগআউটের পরও সামনে ছাপ দিয়ে ঢোকার বাটন
+const out0=out;out=()=>{if(fpId()){unlocked=0;$('#modal').classList.remove('on');fpLock();return}out0()};window.out=out;
+window.fpOut=()=>{document.getElementById('fpl')?.remove();out0()};
+const login0=login;login=function(){unlocked=1;return login0.apply(this,arguments)};window.login=login;
+// নোটিফিকেশন ও চ্যাট: একবার দেখলে সব ফোনে পঠিত
+let RD={n:LS.g('rdn')||0,c:LS.g('rdc')||0},rdFor='';
+function marks_(){let ch=0;for(const x of S.inbox||[])if(!x.r&&x.d<=RD.n){x.r=1;ch=1}for(const m of S.chat||[])if(!m.r&&m.f==='a'&&m.d<=RD.c){m.r=1;ch=1}return ch}
+const rdSave=()=>{LS.s('rdn',RD.n);LS.s('rdc',RD.c)};
+function readSync(){const u=me();if(!u||u.admin||!auth.currentUser)return;
+  if(rdFor!==auth.currentUser.uid){rdFor=auth.currentUser.uid;api('/x',{op:'read'}).then(r=>{RD={n:r.n||0,c:r.c||0};rdSave();if(marks_())render()}).catch(()=>{rdFor=''});return}
+  const newest=(L,f)=>L.filter(f).reduce((m,x)=>Math.max(m,x.d),0);let send=null;
+  if(tab==='nts'){const t=newest(S.inbox,x=>x.p===u.p);if(t>RD.n){ntsSnap=[...new Set([...ntsSnap,...S.inbox.filter(x=>x.p===u.p&&!x.r).map(x=>x.id)])];RD.n=t;send={n:t}}}
+  if(tab==='chat'){const t=newest(S.chat,x=>x.u===u.p);if(t>RD.c){RD.c=t;send={...send,c:t}}}
+  if(send){rdSave();api('/x',{op:'read',...send}).catch(()=>{})}
+  if(marks_())render()}
+setInterval(()=>{try{readSync()}catch(e){console.error(e)}},700);
+// নোটিফিকেশনে চাপলে ঠিক জায়গায়
+const NT=[[/সাপোর্ট থেকে|নতুন বার্তা|চ্যাট/,'chat'],[/নতুন একটি ফোন|পিন/,'sec'],[/টিকিট/,'help'],[/লোন/,'loan'],[/রিসেলার|আপগ্রেড/,'upg'],[/কুপন|ভাউচার|ওয়েলকাম|উপহার/,'rew'],[/রেফার/,'ref'],[/কমিশন/,'cm'],[/অফার|প্যাক|মিনিট|ইন্টারনেট|বান্ডেল|ড্রাইভ/,'offers'],[/বিল/,'bill'],[/শপ|পণ্য/,'shop'],[/পয়েন্ট|লেভেল/,'pts'],[/রিচার্জ/,'topup'],[/ডিপোজিট|ওয়ালেট|ব্যালেন্স|ক্যাশব্যাক/,'hist']];
+const nt0=ntOpen;ntOpen=function(i){const x=S.inbox[i];if(!x)return;x.r=1;
+  if(/MT\d+|✉/.test(x.t)&&/MT\d+/.test(x.t))return nt0(i);
+  const hit=NT.find(([re])=>re.test(x.t));if(hit){save();return go(hit[1])}
+  sheet(`<b>🔔 নোটিফিকেশন</b><p style="line-height:1.8">${esc(x.t)}</p><small>${fdt(x.d)}</small>`)};window.ntOpen=ntOpen;
+// লগইনের আগে ডেমো দেখা
+const need_=`<button class="bt" style="width:100%;margin-top:10px" onclick="cl();document.getElementById('ph')?.focus()">ব্যবহার করতে লগইন করুন</button>`;
+const rows=L=>L.map(x=>`<div class="row"><div>${x[0]}<small>${x[1]||''}</small></div><b>${x[2]||''}</b></div>`).join('');
+window.demo=k=>{let h='';
+  if(k==='rech')h='<b>📲 মোবাইল রিচার্জ</b>'+rows(['Grameenphone','Robi','Airtel','Banglalink','Teletalk','Skitto'].map(o=>[o,'প্রিপেইড ও পোস্টপেইড','৳২০–১০০০']));
+  if(k==='offer'){const L=(S.packs||[]).filter(p=>!p.off).slice(0,30);h='<b>📦 অফার প্যাক</b>'+(rows(L.map(p=>[esc(p.name),esc(p.op||''),T(p.price)]))||'<p>অফার লোড হচ্ছে…</p>')}
+  if(k==='wallet')h='<b>💳 অটো ডিপোজিট</b><p style="line-height:1.8">bKash, Nagad, Rocket সহ বিভিন্ন মাধ্যমে টাকা যোগ করুন। পেমেন্ট নিশ্চিত হলে ব্যালেন্সে যোগ হয়।</p>';
+  if(k==='bill')h='<b>🧾 বিল পেমেন্ট</b>'+rows([['💡 বিদ্যুৎ'],['🔥 গ্যাস'],['💧 পানি'],['🌐 ইন্টারনেট'],['📺 টিভি / ক্যাবল'],['💳 ক্রেডিট কার্ড'],['🛡️ বীমা'],['🚦 সরকারি ফি']]);
+  if(k==='reward')h='<b>🎁 রিওয়ার্ড পয়েন্ট</b><p style="line-height:1.8">রিচার্জ, প্যাক ও বিলে পয়েন্ট জমে। লেভেল বাড়লে বাড়তি উপহার।</p>'+rows(LV().map(x=>[esc(x.n),x.p+' পয়েন্ট থেকে']));
+  if(k==='ref')h='<b>🤝 রেফার করুন</b><p style="line-height:1.8">আপনার রেফার কোড বন্ধুকে দিন। বন্ধুর প্রথম যোগ্য অর্ডারের পর পুরস্কার পাবেন।</p>';
+  sheet(h+need_)};
+function loginDeco(){const g=document.querySelector('.nug:not([data-x])');if(!g)return;g.dataset.x=1;
+  g.innerHTML=[['rech','মোবাইল রিচার্জ'],['offer','অফার প্যাক'],['wallet','অটো ডিপোজিট'],['bill','বিল পেমেন্ট'],['reward','রিওয়ার্ড পয়েন্ট'],['ref','রেফার করুন']].map(([k,n])=>`<div role="button" tabindex="0" onclick="demo('${k}')">${himg(k,n)}</div>`).join('')}
+const rnd1=render;render=function(){const r=rnd1.apply(this,arguments);try{loginDeco()}catch(e){console.error(e)}return r};
+setInterval(()=>{try{loginDeco()}catch(e){}},800);
+document.head.appendChild(elx('<style>.nug[data-x] i{display:none}.nug[data-x]>div{cursor:pointer;padding:0;background:none;box-shadow:none}.nug[data-x] .hc{display:block;width:100%;max-width:120px;margin:auto}.nug[data-x] .hc img{width:100%;height:auto}</style>'));
+// ব্যানার: আরও পরিপাটি
+document.head.appendChild(elx('<style>.bn>div{border-radius:20px!important;min-height:158px;box-sizing:border-box;box-shadow:0 8px 20px rgba(30,10,60,.22);border:1px solid rgba(255,255,255,.28)}.bn>div:not(.im){background-image:linear-gradient(115deg,rgba(0,0,0,.20),rgba(0,0,0,0) 55%,rgba(255,255,255,.18))!important;padding-right:112px!important;align-items:flex-start}.bn>div:not(.im) b{font-size:clamp(19px,5.6vw,27px);letter-spacing:.2px;text-shadow:0 2px 6px rgba(0,0,0,.25)}.bn>div:not(.im) .bi{right:18px;top:50%;bottom:auto;left:auto;transform:translateY(-50%);width:82px;height:82px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:44px;background:rgba(255,255,255,.22);border:2px solid rgba(255,255,255,.45);box-shadow:0 6px 16px rgba(0,0,0,.2)}.bn u{background:#fff!important;color:#2a1248!important;font-weight:700!important;padding:7px 18px!important;border-radius:99px!important;box-shadow:0 4px 10px rgba(0,0,0,.2)}</style>'));
 </script>
 </body></html>

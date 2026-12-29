@@ -1989,5 +1989,19 @@ window.fpUnlock=async()=>{if(await fpAsk()){unlocked=1;document.getElementById('
 window.fpOut=()=>{LS.s('mz_afp');document.getElementById('fpl')?.remove();out()};
 setInterval(()=>{if(!auth.currentUser||unlocked||!LS.g('mz_afp')||document.getElementById('fpl'))return;document.body.appendChild(elx('<div id="fpl" style="position:fixed;inset:0;z-index:99999;background:#0b1220;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px"><div style="font-size:64px">🔒</div><button class="bt" style="width:220px" onclick="fpUnlock()">👆 ফিঙ্গারপ্রিন্ট দিন</button><button class="bt o" style="width:220px" onclick="fpOut()">PIN দিয়ে লগইন করুন</button></div>'));fpUnlock()},700);
 const pk1=window.perksCard;window.perksCard=()=>`<div class="cd"><button class="bt o" style="width:100%" onclick="fpToggle()">👆 অ্যাডমিন ফিঙ্গারপ্রিন্ট লক (চালু/বন্ধ)</button></div>`+pk1();
+// অচেনা ফোন: জিমেইলের কোড ছাড়া প্যানেল খোলে না
+let DV=LS.g('mz_adv');if(!DV){DV=crypto.randomUUID();LS.s('mz_adv',DV)}
+const dkKey=()=>'mz_adk_'+(auth.currentUser?.uid||'');
+const api1=api;api=(path,body)=>api1(path,{...body,dev:DV,dk:LS.g(dkKey())||undefined});
+let dvFor='',dvOk=0;
+const dvBox=msg=>{document.getElementById('dvl')?.remove();document.body.appendChild(elx(`<div id="dvl" style="position:fixed;inset:0;z-index:100000;background:#0b1220;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center"><div style="font-size:56px">📧</div><b style="font-size:19px">নতুন ফোন যাচাই</b><small>${esc(msg)}</small><input id="dvc" inputmode="numeric" maxlength="6" placeholder="৬ সংখ্যার কোড" style="max-width:240px;text-align:center"><button class="bt" style="width:240px" onclick="dvVerify()">যাচাই করুন</button><button class="bt o" style="width:240px" onclick="dvSend(1)">কোড আবার পাঠান</button><button class="bt o" style="width:240px" onclick="dvOut()">লগআউট</button></div>`))};
+window.dvSend=async again=>{try{const r=await api('/x',{op:'dev-check',resend:again});
+  if(!r.on||r.trusted){dvOk=1;document.getElementById('dvl')?.remove();return}
+  dvBox('আপনার জিমেইলে একটি কোড পাঠানো হয়েছে। ১০ মিনিটের মধ্যে দিন।')}catch(e){
+  if(/অনুমতি নেই|not found|ভুল অনুরোধ/.test(e.message))return;dvBox(e.message)}};
+window.dvVerify=async()=>{try{const r=await api('/x',{op:'dev-verify',code:$('#dvc').value.trim()});if(r.dk)LS.s(dkKey(),r.dk);dvOk=1;document.getElementById('dvl')?.remove();toast('✓ ফোন যাচাই হয়েছে','ok')}catch(e){toast(e.message,'err')}};
+window.dvOut=()=>{document.getElementById('dvl')?.remove();dvFor='';out()};
+setInterval(()=>{const u=auth.currentUser;if(!u){dvFor='';document.getElementById('dvl')?.remove();return}
+  if(dvFor!==u.uid){dvFor=u.uid;dvOk=0;dvSend()}},600);
 </script>
 </body></html>
