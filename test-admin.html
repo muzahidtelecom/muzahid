@@ -2003,5 +2003,11 @@ window.dvVerify=async()=>{try{const r=await api('/x',{op:'dev-verify',code:$('#d
 window.dvOut=()=>{document.getElementById('dvl')?.remove();dvFor='';out()};
 setInterval(()=>{const u=auth.currentUser;if(!u){dvFor='';document.getElementById('dvl')?.remove();return}
   if(dvFor!==u.uid){dvFor=u.uid;dvOk=0;dvSend()}},600);
+// সমস্যা ধরার বাটন
+window.mailTest=async()=>{let m;try{const r=await api('/x',{op:'dev-check',resend:1});
+  m=!r.on?'❌ Cloudflare-এ MAIL_URL বা MAIL_KEY পাওয়া যাচ্ছে না (নামের বানান বা Deploy বাকি)।':r.trusted?'✅ সব ঠিক আছে। এই ফোনটি আগেই যাচাই করা, তাই আর কোড চাইবে না।':'✅ কোড পাঠানো হয়েছে। জিমেইল ও Spam দেখুন।';if(r.on&&!r.trusted)dvSend()}
+  catch(e){m=/not found|ভুল অনুরোধ/.test(e.message)?'❌ Cloudflare-এ এখনো পুরনো worker.js চলছে। ('+e.message+')':'❌ '+e.message}
+  sheet('<b>📧 জিমেইল কোড পরীক্ষা</b><p style="line-height:1.8">'+esc(m)+'</p>')};
+const pk2=window.perksCard;window.perksCard=()=>'<div class="cd"><button class="bt" style="width:100%" onclick="mailTest()">📧 জিমেইল কোড পরীক্ষা করুন</button></div>'+pk2();
 </script>
 </body></html>
