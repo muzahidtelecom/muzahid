@@ -2005,9 +2005,10 @@ setInterval(()=>{const u=auth.currentUser;if(!u){dvFor='';document.getElementByI
   if(dvFor!==u.uid){dvFor=u.uid;dvOk=0;dvSend()}},600);
 // সমস্যা ধরার বাটন
 window.mailTest=async()=>{let m;try{const r=await api('/x',{op:'dev-check',resend:1});
-  m=!r.on?'❌ Cloudflare-এ MAIL_URL বা MAIL_KEY পাওয়া যাচ্ছে না (নামের বানান বা Deploy বাকি)।':r.trusted?'✅ সব ঠিক আছে। এই ফোনটি আগেই যাচাই করা, তাই আর কোড চাইবে না।':'✅ কোড পাঠানো হয়েছে। জিমেইল ও Spam দেখুন।';if(r.on&&!r.trusted)dvSend()}
+  m=!r.on?'❌ মেইল স্ক্রিপ্টের লিংক এখনো বসানো হয়নি। নিচের ঘরে বসান।':r.trusted?'✅ সব ঠিক আছে। এই ফোনটি আগেই যাচাই করা, তাই আর কোড চাইবে না।':'✅ কোড পাঠানো হয়েছে। জিমেইল ও Spam দেখুন।';if(r.on&&!r.trusted)dvSend()}
   catch(e){m=/not found|ভুল অনুরোধ/.test(e.message)?'❌ Cloudflare-এ এখনো পুরনো worker.js চলছে। ('+e.message+')':'❌ '+e.message}
-  sheet('<b>📧 জিমেইল কোড পরীক্ষা</b><p style="line-height:1.8">'+esc(m)+'</p>')};
+  sheet('<b>📧 জিমেইল কোড</b><p style="line-height:1.8">'+esc(m)+'</p>'+(m[0]==='❌'?'<input id="mu" placeholder="Web app URL (…/exec)" autocomplete="off"><input id="mk" placeholder="গোপন শব্দ" autocomplete="off"><button class="bt" style="width:100%" onclick="mailSave()">সেভ করে চালু করুন</button>':''))};
+window.mailSave=async()=>{try{await api('/x',{op:'mail-set',url:$('#mu').value,key:$('#mk').value});cl();toast('✓ চালু হয়েছে, জিমেইলে কোড যাচ্ছে','ok');dvSend()}catch(e){toast(e.message,'err')}};
 const pk2=window.perksCard;window.perksCard=()=>'<div class="cd"><button class="bt" style="width:100%" onclick="mailTest()">📧 জিমেইল কোড পরীক্ষা করুন</button></div>'+pk2();
 </script>
 </body></html>
