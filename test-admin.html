@@ -656,7 +656,7 @@ body:has(.al.a2){background:radial-gradient(circle at 50% 20%,#4a3608,#0b0905 75
 .a2 .fx i:nth-child(2){left:76%;top:30%;width:46px;height:46px;animation-duration:6s}.a2 .fx i:nth-child(3){left:18%;top:72%;width:100px;height:100px;animation-duration:11s}
 body:has(.al.a3){background:linear-gradient(160deg,#1b0536,#3a0a63 55%,#08011a) fixed!important}
 .a3 .fx i:first-child{left:-50%;right:-50%;bottom:-10%;height:55%;background:repeating-linear-gradient(90deg,#ff3df0 0 1px,transparent 1px 48px),repeating-linear-gradient(0deg,#35e7ff 0 1px,transparent 1px 48px);transform:rotateX(68deg);transform-origin:bottom;opacity:.55;animation:alg 3s linear infinite}
-.sh .st>*{animation:altile .5s ease both}.st>*:nth-child(2n){animation-delay:.08s}
+.st>*:nth-child(2n){animation-delay:.08s}
 .ql{transition:transform .15s}.ql:active{transform:perspective(400px) rotateX(14deg) scale(.95)}
 @keyframes al3d{0%,100%{transform:translateY(0) rotateY(-22deg)}50%{transform:translateY(-10px) rotateY(22deg)}}
 @keyframes alin{from{opacity:0;transform:perspective(600px) rotateX(-70deg)}to{opacity:1;transform:none}}
@@ -1698,9 +1698,12 @@ A.onAuthStateChanged(auth,async u=>{
     staff=[{uid:u.uid,p:d.data().phone,name:d.data().name,role:d.data().role}];
   }
   on=true;
-  try{const c=await getDoc(doc(db,"config","app"));if(c.exists()){cfgSrv=JSON.parse(c.data().json);Object.assign(S.cfg,cfgSrv)}}catch(e){return fail()}
-  try{for(const k of CATS){const c=await getDoc(doc(db,"config",k));if(c.exists()){S[k]=JSON.parse(c.data().json);lastC[k]=c.data().json}else if(u.uid!==ADMIN)lastC[k]=JSON.stringify(Object.values(S[k]||[]))}}catch(e){return fail()}
-  try{for(const k in SECRET){const c=await getDoc(doc(db,"private",k));if(c.exists()){S[k]=JSON.parse(c.data().json);lastC[k]=c.data().json}else if(u.uid!==ADMIN)lastC[k]=JSON.stringify(Object.values(S[k]||[]).map(SECRET[k]))}}catch(e){return fail()}
+  try{
+    const SK=Object.keys(SECRET),R=await Promise.all([["config","app"],...CATS.map(k=>["config",k]),...SK.map(k=>["private",k])].map(p=>getDoc(doc(db,p[0],p[1]))));
+    const c=R[0];if(c.exists()){cfgSrv=JSON.parse(c.data().json);Object.assign(S.cfg,cfgSrv)}
+    CATS.forEach((k,i)=>{const c=R[1+i];if(c.exists()){S[k]=JSON.parse(c.data().json);lastC[k]=c.data().json}else if(u.uid!==ADMIN)lastC[k]=JSON.stringify(Object.values(S[k]||[]))});
+    SK.forEach((k,i)=>{const c=R[1+CATS.length+i];if(c.exists()){S[k]=JSON.parse(c.data().json);lastC[k]=c.data().json}else if(u.uid!==ADMIN)lastC[k]=JSON.stringify(Object.values(S[k]||[]).map(SECRET[k]))});
+  }catch(e){return fail()}
   last=JSON.stringify(S.cfg);if(u.uid===ADMIN&&!Object.keys(cfgSrv).length)last="";
   tab="dash";loaded=true;apply();render();
   udWatch(u.uid,apply);
@@ -2020,5 +2023,13 @@ window.bulkSave=()=>{if(!need(['order']))return;const L=Object.values(S.shop||[]
   if(V.some(v=>v.some(x=>!(x>=0))))return toast('শুধু সংখ্যা লিখুন','err');
   L.forEach((p,i)=>{if(V[i][0]!==(+p.price||0)||V[i][1]!==(+p.old||0)){p.price=V[i][0];p.old=V[i][1];n++}});
   S.shop=L;if(n){lg(n+'টি পণ্যের দাম বদল');save()}cl();toast(n+'টি পণ্যের দাম সেভ হয়েছে');render()};
+
+// লগইন চাপার সাথে সাথে অপেক্ষার পর্দা
+{const lg0=login;login=async function(){
+  if(document.getElementById('lgw'))return;
+  document.body.appendChild(elx('<div id="lgw" style="position:fixed;inset:0;z-index:99990;background:rgba(6,19,54,.88);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:700"><span class="spin" style="width:46px;height:46px;border-width:4px"></span>লগইন হচ্ছে, একটু অপেক্ষা করুন…</div>'));
+  const end=()=>{clearInterval(iv);document.getElementById('lgw')?.remove()},t0=Date.now();
+  let done=false;const iv=setInterval(()=>{if((done&&(!auth.currentUser||me()))||Date.now()-t0>25000)end()},150);
+  try{return await lg0.apply(this,arguments)}finally{done=true}};}
 </script>
 </body></html>
