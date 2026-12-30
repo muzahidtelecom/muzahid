@@ -708,7 +708,7 @@ let ENRX=null;
 function enRx(){if(ENRX)return ENRX;const ks=Object.keys(EN).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')),src='('+ks.join('|')+')';try{ENRX=new RegExp('(?<![\\u0980-\\u09FF])'+src+'(?![\\u0980-\\u09FF])','g')}catch(e){ENRX=new RegExp(src,'g')}return ENRX}
 const NL=()=>LANG=='en'?'en-GB':'bn-BD';
 function tr(s){if(LANG!='en'||!s)return s;return String(s).replace(enRx(),m=>EN[m]).replace(/।/g,'.').replace(/[০-৯]/g,c=>'০১২৩৪৫৬৭৮৯'.indexOf(c))}
-function trDom(root){if(LANG!='en'||!root||typeof document==='undefined'||!document.createTreeWalker||typeof NodeFilter==='undefined')return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];let n;while(n=w.nextNode())L.push(n);L.forEach(n=>{const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v});root.querySelectorAll('[placeholder],[title],[alt]').forEach(e=>['placeholder','title','alt'].forEach(a=>{const v=e.getAttribute(a);if(v){const t=tr(v);if(t!==v)e.setAttribute(a,t)}}))}
+function trDom(root){if(LANG!='en'||!root||typeof document==='undefined'||!document.createTreeWalker||typeof NodeFilter==='undefined')return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];let n;while(n=w.nextNode())if(!(n.parentElement&&n.parentElement.closest('.chw')))L.push(n);L.forEach(n=>{const v=tr(n.nodeValue);if(v!==n.nodeValue)n.nodeValue=v});root.querySelectorAll('[placeholder],[title],[alt]').forEach(e=>['placeholder','title','alt'].forEach(a=>{const v=e.getAttribute(a);if(v){const t=tr(v);if(t!==v)e.setAttribute(a,t)}}))}
 function initLang(){try{document.documentElement.lang=LANG}catch(e){}try{const a=document.getElementById('app'),m=document.getElementById('modal'),o={childList:true,subtree:true};const run=()=>{if(LANG!='en')return;ob.disconnect();trDom(a);trDom(m);ob.observe(a,o);ob.observe(m,o)},ob=new MutationObserver(run);ob.observe(a,o);ob.observe(m,o);if(LANG=='en')run()}catch(e){}}
 function setLang(l){LANG=l;try{localStorage.setItem('mz_lang',l);document.documentElement.lang=l}catch(e){}render()}
 function togLang(){setLang(LANG=='en'?'bn':'en')}
@@ -963,7 +963,7 @@ function chPrune(p){let L=chMsgs(p);if(L.length>80){const drop=new Set(L.slice(0
 function chSend(){const u=me(),adm=!!u.admin;if(adm&&!need(['support']))return;const t=(((document.getElementById('ci')||{}).value)||chD||'').trim(),p=adm?ctU:u.p;if(!t&&!chIm)return toast('বার্তা লিখুন বা ছবি দিন','err');const tg=S.users.find(x=>x.p===p&&!x.admin);if(!tg)return;if(window.__csl&&Date.now()-window.__csl<700)return;window.__csl=Date.now();const m={id:uid(),u:p,f:adm?'a':'u',t:t.slice(0,500),d:Date.now(),r:0};if(adm)m.a=u.p;if(chIm&&imgOK(chIm))m.img=chIm;S.chat.push(m);chPrune(p);if(adm)nfy(p,'💬 সাপোর্ট থেকে নতুন বার্তা'+(t?': '+t.slice(0,60):' (ছবি)'));chD='';chIm=null;save();updChat(1)}
 function updChat(sc){const e=document.getElementById('cm');if(!e)return render();const u=me(),adm=!!u.admin,p=adm?ctU:u.p;e.innerHTML=chList(p,adm);const ci=document.getElementById('ci');if(sc&&ci){ci.value='';ci.style.height='auto'}if(!chIm){const pv=document.querySelector('.chp');if(pv)pv.remove()}if(sc)window.scrollTo(0,document.documentElement.scrollHeight)}
 function chView(id){const m=S.chat.find(x=>x.id==id);if(!m||!imgOK(m.img))return;mdl(`<img src="${m.img}" alt="ছবি" style="width:100%;border-radius:12px;margin-top:8px"><a class="bt" style="display:flex;justify-content:center;text-decoration:none;color:#fff;margin-top:10px" href="${m.img}" download="chat-${m.id}.jpg">⬇ ছবি ডাউনলোড</a>`)}
-function checkChat(){try{const u=me();if(!u||!S.chat||!S.chat.length)return;const adm=!!u.admin,mine=S.chat.filter(m=>adm?m.f=='u':(m.u==u.p&&m.f=='a'));if(!mine.length)return;const top=mine.reduce((a,b)=>a.id>b.id?a:b),key='mz_cseen_'+MODE+'_'+u.p,seen=+localStorage.getItem(key)||0;if(top.id>seen){localStorage.setItem(key,top.id);if(Date.now()-top.d<600000){const here=(tab=='chat'&&!adm)||(adm&&tab=='more'&&ms=='ct'&&mso&&ctU===top.u);if(!here){showSys(adm?'💬 '+nm(top.u):'💬 সাপোর্ট',top.t||'ছবি পাঠিয়েছেন');toast('💬 নতুন বার্তা'+(adm?': '+nm(top.u):''),'ok')}}}}catch(e){}}
+function checkChat(){try{const u=me();if(!u||!S.chat||!S.chat.length)return;const adm=!!u.admin,mine=S.chat.filter(m=>adm?m.f=='u':(m.u==u.p&&m.f=='a'&&!m.bot));if(!mine.length)return;const top=mine.reduce((a,b)=>a.id>b.id?a:b),key='mz_cseen_'+MODE+'_'+u.p,seen=+localStorage.getItem(key)||0;if(top.id>seen){localStorage.setItem(key,top.id);if(Date.now()-top.d<600000){const here=(tab=='chat'&&!adm)||(adm&&tab=='more'&&ms=='ct'&&mso&&ctU===top.u);if(!here){showSys(adm?'💬 '+nm(top.u):'💬 সাপোর্ট',top.t||'ছবি পাঠিয়েছেন');toast('💬 নতুন বার্তা'+(adm?': '+nm(top.u):''),'ok')}}}}catch(e){}}
 setInterval(checkChat,4000);
 /* ---- ban screen + render wrapper ---- */
 (function(){const _r=render;render=function(){try{if(banShow){const u=S.users.find(x=>x.p===banShow);if(u&&u.blk){document.getElementById('app').innerHTML=banHtml(u,1);return}banShow=null}const u=me&&me();if(ready&&u&&u.blk&&!u.admin){document.getElementById('app').innerHTML=banHtml(u,0);return}const ae=document.activeElement;if(ae&&ae.id=='ci'&&document.getElementById('cm')&&(tab=='chat'||(tab=='more'&&ms=='ct'&&ctU))){updChat(0);return}}catch(e){}const r=_r.apply(this,arguments);try{if(tab=='chat'||(tab=='more'&&ms=='ct'&&ctU))setTimeout(()=>window.scrollTo(0,document.documentElement.scrollHeight),40)}catch(e){}return r}})();
@@ -3722,7 +3722,7 @@ async function api(path,body){
   const d=await r.json(); if(!r.ok) throw Object.assign(Error(d.error||"সমস্যা হয়েছে"),{dead:d.dead}); return d;
 }
 const CATS=["packs","shop","banners","billT","faq","notes","push"];
-const toChat=d=>{const o=d.data();return{id:o.d,uid:o.uid,u:o.phone,f:o.f,t:o.t,d:o.d,img:o.img,att:o.att,bot:o.bot,r:o.bot&&o.f==='u'?1:0}};
+const toChat=d=>{const o=d.data();return{id:o.d,uid:o.uid,u:o.phone,f:o.f,t:o.t,d:o.d,img:o.img,att:o.att,bot:o.bot,sid:o.sid,fid:d.id,r:o.bot?1:0}};
 const toTix=d=>{const o=d.data();let rep=[];try{rep=JSON.parse(o.rep)}catch(e){}return{id:o.d,fid:d.id,uid:o.uid,p:o.phone,no:o.no,cat:o.cat,sub:o.sub,msg:o.msg,s:o.s,d:o.d,rep}};
 const toNote=d=>{const o=d.data();return{id:o.d,uid:o.uid,p:o.phone,t:o.t,d:o.d,r:0}};
 // পড়া হয়েছে কিনা ফোনে মনে রাখা হয়
@@ -4036,7 +4036,7 @@ A.onAuthStateChanged(auth,u=>{
   mine("led","uid",d=>leds=d.map(x=>x.data()));
   mine("refs","by",d=>refs=d.map(toRef));
   mine("reqs","uid",d=>reqs=d.map(toReq));
-  mine("chat","uid",d=>chat=d.map(toChat).filter(x=>!x.bot));
+  mine("chat","uid",d=>chat=d.map(toChat));
   mine("tix","uid",d=>tix=d.map(toTix).sort((a,b)=>b.d-a.d));
   mine("inbox","uid",d=>notes=d.map(toNote).sort((a,b)=>b.d-a.d).slice(0,100));
   verify();
@@ -4458,41 +4458,63 @@ function answer(q){if(/(আপনি|তুমি).{0,20}(মানুষ|রো
   if(off.length)best.a=`⚠ ${off.join(', ')} এ সেবা সাময়িক বন্ধ আছে।\n`+best.a;
   if(+S.cfg.mt)best.a='⚠ এখন রক্ষণাবেক্ষণের কাজ চলছে, কিছু সেবা বন্ধ থাকতে পারে।\n'+best.a;
   return best}
-const bub=c=>c.me?`<div class="cb me"><p>${esc(c.t)}</p></div>`:`<div class="cb ot"><p>${esc(c.t).replace(/\n/g,'<br>')}</p>${c.go?`<div class="bq"><button onclick="mzDo('${c.go[0]}','${c.go[1]}',${+c.go[2]})">✅ ${{topup:'রিচার্জ',fund:'টাকা যোগ',xf:'ট্রান্সফার'}[c.go[0]]} করুন ›</button></div>`:''}${c.to||c.ag?`<div class="bq">${c.to?`<button onclick="go('${esc(c.to)}')">${esc(c.l)} ›</button>`:''}${c.ag?'<button onclick="botAgent()">👤 এজেন্টের সাথে কথা বলুন</button>':''}</div>`:''}</div>`;
+const bub=c=>c.me?`<div class="cb me"><p>${esc(c.t)}</p><small>${fdt(c.d)}</small></div>`:`<div class="cb ot"><p>${esc(c.t).replace(/\n/g,'<br>')}</p>${c.go?`<div class="bq"><button onclick="mzDo('${c.go[0]}','${c.go[1]}',${+c.go[2]})">✅ ${{topup:'রিচার্জ',fund:'টাকা যোগ',xf:'ট্রান্সফার'}[c.go[0]]} করুন ›</button></div>`:''}${c.to||c.ag?`<div class="bq">${c.to?`<button onclick="go('${esc(c.to)}')">${esc(c.l)} ›</button>`:''}${c.ag?'<button onclick="botAgent()">👤 এজেন্টের সাথে কথা বলুন</button>':''}</div>`:''}</div>`;
 let bCat=-1;
 const bChips=()=>{const L=qa(),cat=x=>x.c>=0&&x.c<BOTCAT.length?+x.c:BOTCAT.length,names=[...BOTCAT,'অন্যান্য'];
   const quick=['আমার ব্যালেন্স','অর্ডারের অবস্থা','চলতি অফার'].map(x=>`<button onclick="botSay('${x}')">${x}</button>`).join('');
   const tabs=names.map((n,k)=>L.some(x=>x.q&&cat(x)===k)?`<button class="${bCat===k?'on':''}" onclick="botCat(${k})">${n}</button>`:'').join('');
   const list=L.map((x,i)=>x.q&&cat(x)===bCat?`<button onclick="botSay(null,${i})"><span>${esc(x.q)}</span><i>›</i></button>`:'').join('');
-  return `<div class="bchips">${quick}</div><small class="bh">বিষয় বেছে নিন</small><div class="bchips btabs">${tabs}</div>${list?`<div class="blist">${list}</div>`:''}<div class="bchips"><button onclick="botAgent()">👤 কানেক্ট এজেন্ট</button></div>`};
-window.botCat=k=>{bCat=bCat===k?-1:k;const e=document.querySelector('.bot');if(!e)return;e.outerHTML=botHtml();document.querySelector('.bot .blist')?.scrollIntoView({block:'nearest'})};
-const botHtml=()=>+S.cfg.botOff?'<div class="bot"></div>':`<div class="cm bot"><div class="cb ot"><p>${esc(fill(S.cfg.botHi||BOTHI))}</p></div>${cbLog.map(bub).join('')}${bChips()}</div>`;
-const botShow=()=>{const e=document.querySelector('.bot');if(e){e.outerHTML=botHtml();document.querySelector('.bot').lastElementChild?.scrollIntoView({block:'end'})}};
-const logBot=(q,a)=>{const u=me();if(u&&!u.admin)api('/x',{op:'botlog',q,a}).catch(()=>{})};
-const push=(...x)=>{cbLog=[...cbLog,...x].slice(-30);botShow()};
-const staffLive=()=>(S.chat||[]).some(m=>m.u==me().p&&m.f==='a'&&Date.now()-m.d<18e5);
-window.botSay=(text,i)=>{if(i===undefined&&!answer(text))return askAI(text);if(i!==undefined){const x=qa()[i];if(!x)return;logBot(x.q,fill(x.a));return push({me:1,t:x.q},{t:fill(x.a),to:x.to,l:'এখানে যান',ag:x.ag})}const r=answer(text);logBot(text,r.a);push({me:1,t:text},{t:r.a,to:r.to,l:r.l,ag:r.ag,go:r.go})};
-const cs0=chSend;chSend=function(){const i=document.getElementById('ci'),t=((i&&i.value)||chD||'').trim(),u=me();
-  if(u&&!u.admin&&t&&!chIm&&!agent&&!staffLive()&&!+S.cfg.botOff){const r=answer(t);
-    if(r){chD='';if(i)i.value='';logBot(t,r.a);return push({me:1,t},{t:r.a,to:r.to,l:r.l,ag:r.ag,go:r.go})}
-    if(i)i.value='';chD='';askAI(t);return}
-  return cs0.apply(this,arguments)};
-let aiBusy=false;
-const toAgent=t=>{agent=true;push({t:'এই প্রশ্নটি আমাদের এজেন্টের কাছে পাঠালাম। উত্তর এখানেই পাবেন।'});let i=document.getElementById('ci'),tmp=null;
+  return `<div class="bchips">${quick}</div><div class="bchips btabs">${tabs}</div>${list?`<div class="blist">${list}</div>`:''}`};
+window.botCat=k=>{bCat=bCat===k?-1:k;mzMenuDraw()};
+let SID=Math.random().toString(36).slice(2,10),T0=Date.now();
+let mzMenu=0;
+const mzMenuDraw=()=>{const e=document.getElementById('mzmenu');if(e){e.innerHTML=mzMenu?bChips():'';e.hidden=!mzMenu}};
+const mzBtns=()=>{const e=document.getElementById('mzacts');if(e)e.innerHTML=+S.cfg.botOff?'':`<button onclick="mzToggle()">${mzMenu?'✕ বন্ধ করুন':'☰ প্রশ্ন বাছুন'}</button>${agent||staffLive()?'':'<button onclick="botAgent()">👤 এজেন্ট</button>'}`};
+window.mzToggle=()=>{mzMenu=mzMenu?0:1;mzMenuDraw();mzBtns()};
+const mzDown=()=>setTimeout(()=>window.scrollTo(0,document.documentElement.scrollHeight),30);
+const mzDraw=()=>{const e=document.getElementById('cm');if(e&&tab==='chat'){e.innerHTML=chList(me().p,0);mzDown()}mzBtns()};
+// পুরোনো বার্তা আর এখনকার বট-উত্তর একটাই তালিকায়, সময় অনুযায়ী
+const mzCl=chList;chList=function(p,adm){if(adm)return mzCl(p,adm);
+  const own=new Set(cbLog.filter(c=>c.me).map(c=>c.t)),L=chMsgs(p).filter(m=>m.sid!==SID&&!(m.f==='u'&&m.d>T0-5000&&!m.att&&own.has(m.t))).slice(-60).map(m=>({d:m.d,h:chBubble(m,0)}));
+  if(!+S.cfg.botOff)L.push({d:T0,h:`<div class="cb ot"><p>${esc(fill(S.cfg.botHi||BOTHI))}</p></div>`},...cbLog.map(c=>({d:c.d,h:bub(c)})));
+  return L.sort((a,b)=>a.d-b.d).map(x=>x.h).join('')};
+const push=(...x)=>{const last=Math.max(0,...(S.chat||[]).map(m=>m.d),...cbLog.map(c=>c.d));let t=Math.max(Date.now(),last+1);x.forEach(c=>{if(!c.d)c.d=t++});cbLog=[...cbLog,...x].slice(-40);mzDraw()};
+const logBot=(q,a)=>{const u=me();if(u&&!u.admin)api('/x',{op:'botlog',q,a,sid:SID}).catch(()=>{})};
+const staffLive=()=>(S.chat||[]).some(m=>m.u==me().p&&m.f==='a'&&!m.bot&&Date.now()-m.d<6e5);
+const cs0=chSend;
+const toAdmin=t=>{let i=document.getElementById('ci'),tmp=null;
   if(!i){tmp=i=document.body.appendChild(elx('<input id="ci" hidden>'))}
   const k=i.value,d=chD,m=chIm;i.value=t;chIm=null;window.__csl=0;cs0();chIm=m;if(tmp)tmp.remove();else{const n=document.getElementById('ci');if(n)n.value=k}chD=d||k};
-async function askAI(t){if(aiBusy)return toast('একটু অপেক্ষা করুন, উত্তর আসছে');aiBusy=true;const who=me().p,wait={t:'✍️ উত্তর লিখছি…'};push({me:1,t},wait);let a='';
-  try{a=(await api('/x',{op:'ai',q:t})).a||''}catch(e){}
+const toAgent=t=>{agent=true;toAdmin(t);push({t:'আপনার প্রশ্নটি প্রতিনিধির কাছে পাঠিয়েছি। উত্তর এখানেই পাবেন।'})};
+const rep=r=>({t:r.a,to:r.to,l:r.l,ag:r.ag,go:r.go});
+// যা নিশ্চিতভাবে অ্যাপ থেকেই বলা যায় (কাজ সাজানো, বাটনের প্রশ্ন, ছোট প্রশ্ন)
+const sure=t=>{if(task(t))return task(t);const r=answer(t),n=norm(t);return r&&(n.length<=22||qa().some(x=>x.q&&norm(x.q)===n)||/মানুষ|রোবট|bot|human/i.test(n))?r:null};
+let aiBusy=false;
+async function handle(t){const r=sure(t);
+  if(r){logBot(t,r.a);return push({me:1,t},rep(r))}
+  if(aiBusy)return toast('একটু অপেক্ষা করুন, উত্তর আসছে');
+  aiBusy=true;const who=me().p,mine={me:1,t},wait={t:'✍️ লিখছি…'},fwd=agent;push(mine,wait);
+  if(fwd)toAdmin(t);
+  let a='';try{a=(await api('/x',{op:'ai',q:t,sid:SID,noq:fwd?1:0})).a||''}catch(e){}
   aiBusy=false;if(!me()||me().p!==who)return;cbLog=cbLog.filter(x=>x!==wait);
-  if(a)push({t:a,ag:1});else toAgent(t)}
-window.botAgent=()=>{if(agent)return toast('আপনার বার্তা লিখুন, এজেন্ট উত্তর দেবেন');agent=true;push({t:'অনুগ্রহ করে অপেক্ষা করুন, আমাদের প্রতিনিধি এখানেই উত্তর দেবেন। আপনার সমস্যাটি লিখুন।'});const i=document.getElementById('ci');if(i){const k=i.value;i.value='আমি একজন এজেন্টের সাথে কথা বলতে চাই';cs0();i.value=k}};
-const cv0=chatView;chatView=function(u){return cv0(u).replace('<div class="chc">',botHtml()+'<div class="chc">')};
-let bu='';const out2=out;out=function(){cbLog=[];agent=false;bCat=-1;return out2.apply(this,arguments)};
+  if(a)return push({t:a,ag:fwd?0:1});
+  if(fwd)return mzDraw();
+  const k=answer(t);if(k){logBot(t,k.a);return push(rep(k))}
+  toAgent(t)}
+window.botSay=(text,i)=>{mzMenu=0;mzMenuDraw();if(i!==undefined){const x=qa()[i];if(!x)return;logBot(x.q,fill(x.a));return push({me:1,t:x.q},{t:fill(x.a),to:x.to,l:'এখানে যান',ag:x.ag})}handle(text)};
+chSend=function(){const i=document.getElementById('ci'),t=((i&&i.value)||chD||'').trim(),u=me();
+  if(u&&!u.admin&&t&&!chIm&&!staffLive()&&!+S.cfg.botOff){chD='';if(i){i.value='';i.style.height='auto'}mzMenu=0;mzMenuDraw();return handle(t)}
+  return cs0.apply(this,arguments)};
+window.botAgent=()=>{if(agent)return;agent=true;mzMenu=0;mzMenuDraw();toAdmin('আমি একজন প্রতিনিধির সাথে কথা বলতে চাই');push({me:1,t:'আমি একজন প্রতিনিধির সাথে কথা বলতে চাই'},{t:'প্রতিনিধিকে জানিয়েছি। উত্তর আসার আগ পর্যন্ত আমিও সাহায্য করছি, সমস্যাটি লিখুন।'})};
+const out2=out;out=function(){SID=Math.random().toString(36).slice(2,10);T0=Date.now();cbLog=[];agent=false;bCat=-1;mzMenu=0;return out2.apply(this,arguments)};
 document.head.appendChild(elx(`<style>
+#mzmenu{max-height:42vh;overflow-y:auto;margin-bottom:8px;padding:6px;border:1px solid var(--b);border-radius:16px;background:var(--c)}#mzmenu[hidden]{display:none}#mzmenu .blist{margin-top:6px}
+#mzacts{display:flex;gap:8px;margin-bottom:6px}#mzacts button{padding:7px 14px;border-radius:99px;border:1.500px solid var(--p);background:var(--c);color:var(--t);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.chw{padding-bottom:24px}
 .cm.bot{min-height:0!important}.cm:not(.bot){min-height:40px!important}
 .bchips button.on{background:var(--p);color:#fff}.bh{display:block;margin:12px 0 2px;font-weight:700}
 .blist{scroll-margin-bottom:170px;margin-top:8px;border:1.500px solid var(--p);border-radius:14px;overflow:hidden;background:var(--c)}.blist button{display:flex;justify-content:space-between;gap:8px;width:100%;padding:12px 14px;border:0;border-bottom:1px solid rgba(128,128,128,.25);background:none;color:var(--t);font:inherit;font-size:14px;text-align:left;cursor:pointer}.blist button:last-child{border-bottom:0}.blist i{font-style:normal}
-.bot .bq{display:flex;flex-direction:column;gap:6px;margin-top:8px}.bot .bq button{padding:10px;border-radius:12px;border:1px solid var(--p);background:var(--c);color:var(--t);font:inherit;font-weight:700;cursor:pointer}
+.chw .bq{display:flex;flex-direction:column;gap:6px;margin-top:8px}.chw .bq button{padding:10px;border-radius:12px;border:1px solid var(--p);background:var(--c);color:var(--t);font:inherit;font-weight:700;cursor:pointer}
 .bchips{scroll-margin-bottom:170px;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.bchips button{padding:9px 14px;border-radius:99px;border:1.500px solid var(--p);background:var(--c);color:var(--t);font:inherit;font-size:13.500px;font-weight:600;cursor:pointer}
 </style>`));
 
@@ -4507,7 +4529,7 @@ const mzFile=(uid,f)=>{const url=mzCache.get(uid+'/'+f.id),show=url&&mzMedia(f,u
 chBubble=function(m,adm){const mine=adm?m.f=='a':m.f=='u',L=mzList(m);
   if(L.length)setTimeout(()=>L.filter(f=>mzImg(f.t)&&+f.s<2e6).forEach(f=>mzOpen(m.uid,f.id,0)),0);
   const tag=m.bot?(m.f=='u'?'বটকে জিজ্ঞাসা':m.bot==2?'✨ AI-এর উত্তর':'🤖 বটের উত্তর'):'';
-  return `<div class="cb ${mine?'me':'ot'}${m.bot?' mzbot':''}">${tag?`<em class="mztag">${tag}</em>`:''}${m.img&&imgOK(m.img)?`<img src="${m.img}" alt="ছবি" loading="lazy" onclick="chView(${m.id})">`:''}${L.map(f=>mzFile(m.uid,f)).join('')}${m.t?`<p>${esc(m.t)}</p>`:''}<small>${fdt(m.d)}${mine&&m.r&&!m.bot?' · দেখা হয়েছে':''}</small></div>`};
+  return `<div class="cb ${mine?'me':'ot'}${m.bot?' mzbot':''}">${tag?`<em class="mztag">${tag}</em>`:''}${m.img&&imgOK(m.img)?`<img src="${m.img}" alt="ছবি" loading="lazy" onclick="chView(${m.id})">`:''}${L.map(f=>mzFile(m.uid,f)).join('')}${m.t?`<p>${esc(m.t)}</p>`:''}<small>${fdt(m.d)}${mine&&m.r&&!m.bot?' · দেখা হয়েছে':''}</small>${adm&&m.fid?`<button class="mzdel" onclick="mzDelOne('${esc(m.fid)}')">🗑 মুছুন</button>`:''}</div>`};
 window.mzShow=url=>mdl(`<img src="${url}" alt="ছবি" style="width:100%;border-radius:12px;margin-top:8px"><a class="bt" style="display:flex;justify-content:center;text-decoration:none;color:#fff;margin-top:10px" href="${url}" download="chat.jpg">⬇ ডাউনলোড</a>`);
 window.mzOpen=async(uid,id,tap)=>{const k=uid+'/'+id,m=(S.chat||[]).find(x=>x.uid===uid&&mzList(x).some(f=>f.id===id));if(!m)return;const f=mzList(m).find(x=>x.id===id);
   const paint=()=>document.querySelectorAll(`.mzf[data-f="${id}"]`).forEach(e=>e.outerHTML=mzFile(uid,f));
@@ -4537,7 +4559,7 @@ const mzShrink=file=>new Promise(res=>{if(!/^image\/(jpeg|png|webp)$/.test(file.
   im.onerror=()=>{URL.revokeObjectURL(u);res(file)};im.src=u});
 window.mzPick=async e=>{const L=[...e.target.files];e.target.value='';if(mzUp)return;
   for(const x of L){if(mzF.length>=10){toast('একবারে সর্বোচ্চ ১০টি ফাইল','err');break}const f=await mzShrink(x);if(f.size>10*1048576){toast(x.name+' — ১০ MB-এর বেশি, পাঠানো যাবে না','err');continue}if(!f.size)continue;mzF.push({file:f,url:f.type.startsWith('image/')?URL.createObjectURL(f):''})}mzPrev()};
-chComposer=function(){setTimeout(mzPrev,0);return`<div class="chc"><div id="mzp" class="mzp"></div><div id="mzbar" class="mzbar" hidden><i></i><span></span></div><div class="chr"><button class="ib2 mzatt" aria-label="ছবি, ভিডিও বা ফাইল যোগ করুন" onclick="document.getElementById('cf').click()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.500l-8.600 8.600a5.500 5.500 0 01-7.800-7.800l9-9a3.700 3.700 0 015.200 5.200l-9 9a1.800 1.800 0 01-2.600-2.600l8.300-8.300"/></svg><small>ফাইল</small></button><input id="cf" type="file" multiple hidden onchange="mzPick(event)"><textarea id="ci" rows="1" maxlength="500" placeholder="বার্তা লিখুন…" oninput="chD=this.value;this.style.height='auto';this.style.height=Math.min(this.scrollHeight,110)+'px'">${esc(chD)}</textarea><button class="ib2 snd" aria-label="পাঠান" onclick="chSend()"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M3.400 20.600l17.900-7.700a1 1 0 000-1.800L3.400 3.400a1 1 0 00-1.400 1.200L4.300 11l9.200 1-9.200 1L2 19.400a1 1 0 001.400 1.200z"/></svg><small>পাঠান</small></button></div></div>`};
+chComposer=function(){setTimeout(()=>{mzPrev();mzMenuDraw();mzBtns()},0);return`<div class="chc"><div id="mzmenu" hidden></div><div id="mzacts"></div><div id="mzp" class="mzp"></div><div id="mzbar" class="mzbar" hidden><i></i><span></span></div><div class="chr"><button class="ib2 mzatt" aria-label="ছবি, ভিডিও বা ফাইল যোগ করুন" onclick="document.getElementById('cf').click()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.500l-8.600 8.600a5.500 5.500 0 01-7.800-7.800l9-9a3.700 3.700 0 015.200 5.200l-9 9a1.800 1.800 0 01-2.600-2.600l8.300-8.300"/></svg><small>ফাইল</small></button><input id="cf" type="file" multiple hidden onchange="mzPick(event)"><textarea id="ci" rows="1" maxlength="500" placeholder="বার্তা লিখুন…" oninput="chD=this.value;this.style.height='auto';this.style.height=Math.min(this.scrollHeight,110)+'px'">${esc(chD)}</textarea><button class="ib2 snd" aria-label="পাঠান" onclick="chSend()"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M3.400 20.600l17.900-7.700a1 1 0 000-1.800L3.400 3.400a1 1 0 00-1.400 1.200L4.300 11l9.200 1-9.200 1L2 19.400a1 1 0 001.400 1.200z"/></svg><small>পাঠান</small></button></div></div>`};
 const mzB64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
 const mzBar=(p,t)=>{const e=document.getElementById('mzbar');if(!e)return;e.hidden=p<0;e.firstChild.style.width=p+'%';e.lastChild.textContent=t||''};
 async function mzSend(){if(mzUp)return;mzUp=1;const i=document.getElementById('ci'),t=((i&&i.value)||chD||'').trim();
@@ -4584,7 +4606,7 @@ addEventListener('resize',()=>{if(mzFab.style.display!=='none')mzPos()});
 
 // ---- লাইভ চ্যাটের নতুন সাজ ----
 const mzCv=chatView;chatView=function(u){return mzCv(u).replace(/<div class="chn">[\s\S]*?<\/div>/,()=>`<div class="mzh"><div class="mzav">${logo(46)}<i></i></div><div><b>মুজাহিদ টেলিকম লাইভ সাপোর্ট</b><small>● অনলাইন · সার্বক্ষণিক সেবায়</small></div><span class="mzlive"><i></i>লাইভ</span></div>
-<small class="mzpriv">ছবি, ভিডিও বা ফাইল পাঠাতে <b>ফাইল</b> বাটন চাপুন (একবারে ১০টি)। চ্যাট ৭ দিন পর মুছে যায়।</small>`)};
+<small class="mzpriv">ছবি, ভিডিও বা ফাইল পাঠাতে <b>ফাইল</b> বাটন চাপুন (একবারে ১০টি)। চ্যাট ২৪ ঘণ্টা পর মুছে যায়।</small>`)};
 document.head.appendChild(elx(`<style>
 .mzh{display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:linear-gradient(135deg,var(--p),#6a5cf6);color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.2)}.mzh b{font-size:17px;display:block}.mzh small{opacity:.95}.mzh a{margin-left:auto;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:#fff;text-decoration:none;font-size:20px}
 .mzav{position:relative;display:flex}.mzav img{border:2px solid #fff}.mzav i{position:absolute;right:0;bottom:1px;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid #fff}
