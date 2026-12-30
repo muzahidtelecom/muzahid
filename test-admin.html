@@ -947,7 +947,7 @@ function chPrune(p){let L=chMsgs(p);if(L.length>80){const drop=new Set(L.slice(0
 function chSend(){const u=me(),adm=!!u.admin;if(adm&&!need(['support']))return;const t=(((document.getElementById('ci')||{}).value)||chD||'').trim(),p=adm?ctU:u.p;if(!t&&!chIm)return toast('বার্তা লিখুন বা ছবি দিন','err');const tg=S.users.find(x=>x.p===p&&!x.admin);if(!tg)return;if(window.__csl&&Date.now()-window.__csl<700)return;window.__csl=Date.now();const m={id:uid(),u:p,f:adm?'a':'u',t:t.slice(0,500),d:Date.now(),r:0};if(adm)m.a=u.p;if(chIm&&imgOK(chIm))m.img=chIm;S.chat.push(m);chPrune(p);if(adm)nfy(p,'💬 সাপোর্ট থেকে নতুন বার্তা'+(t?': '+t.slice(0,60):' (ছবি)'));chD='';chIm=null;save();updChat(1)}
 function updChat(sc){const e=document.getElementById('cm');if(!e)return render();const u=me(),adm=!!u.admin,p=adm?ctU:u.p;e.innerHTML=chList(p,adm);const ci=document.getElementById('ci');if(sc&&ci){ci.value='';ci.style.height='auto'}if(!chIm){const pv=document.querySelector('.chp');if(pv)pv.remove()}if(sc)window.scrollTo(0,document.documentElement.scrollHeight)}
 function chView(id){const m=S.chat.find(x=>x.id==id);if(!m||!imgOK(m.img))return;mdl(`<img src="${m.img}" alt="ছবি" style="width:100%;border-radius:12px;margin-top:8px"><a class="bt" style="display:flex;justify-content:center;text-decoration:none;color:#fff;margin-top:10px" href="${m.img}" download="chat-${m.id}.jpg">⬇ ছবি ডাউনলোড</a>`)}
-function checkChat(){try{const u=me();if(!u||!S.chat||!S.chat.length)return;const adm=!!u.admin,mine=S.chat.filter(m=>adm?m.f=='u':(m.u==u.p&&m.f=='a'));if(!mine.length)return;const top=mine.reduce((a,b)=>a.id>b.id?a:b),key='mz_cseen_'+MODE+'_'+u.p,seen=+localStorage.getItem(key)||0;if(top.id>seen){localStorage.setItem(key,top.id);if(Date.now()-top.d<600000){const here=(tab=='chat'&&!adm)||(adm&&tab=='more'&&ms=='ct'&&mso&&ctU===top.u);if(!here){showSys(adm?'💬 '+nm(top.u):'💬 সাপোর্ট',top.t||'ছবি পাঠিয়েছেন');toast('💬 নতুন বার্তা'+(adm?': '+nm(top.u):''),'ok')}}}}catch(e){}}
+function checkChat(){try{const u=me();if(!u||!S.chat||!S.chat.length)return;const adm=!!u.admin,mine=S.chat.filter(m=>adm?m.f=='u'&&!m.bot:(m.u==u.p&&m.f=='a'));if(!mine.length)return;const top=mine.reduce((a,b)=>a.id>b.id?a:b),key='mz_cseen_'+MODE+'_'+u.p,seen=+localStorage.getItem(key)||0;if(top.id>seen){localStorage.setItem(key,top.id);if(Date.now()-top.d<600000){const here=(tab=='chat'&&!adm)||(adm&&tab=='more'&&ms=='ct'&&mso&&ctU===top.u);if(!here){showSys(adm?'💬 '+nm(top.u):'💬 সাপোর্ট',top.t||'ছবি পাঠিয়েছেন');toast('💬 নতুন বার্তা'+(adm?': '+nm(top.u):''),'ok')}}}}catch(e){}}
 setInterval(checkChat,4000);
 /* ---- ban screen + render wrapper ---- */
 (function(){const _r=render;render=function(){try{if(banShow){const u=S.users.find(x=>x.p===banShow);if(u&&u.blk){document.getElementById('app').innerHTML=banHtml(u,1);return}banShow=null}const u=me&&me();if(ready&&u&&u.blk&&!u.admin){document.getElementById('app').innerHTML=banHtml(u,0);return}const ae=document.activeElement;if(ae&&ae.id=='ci'&&document.getElementById('cm')&&(tab=='chat'||(tab=='more'&&ms=='ct'&&ctU))){updChat(0);return}}catch(e){}const r=_r.apply(this,arguments);try{if(tab=='chat'||(tab=='more'&&ms=='ct'&&ctU))setTimeout(()=>window.scrollTo(0,document.documentElement.scrollHeight),40)}catch(e){}return r}})();
@@ -1408,7 +1408,7 @@ async function api(path,body){
   const d=await r.json(); if(!r.ok) throw Object.assign(Error(d.error||"সমস্যা হয়েছে"),{dead:d.dead}); return d;
 }
 const CATS=["packs","shop","banners","billT","faq","notes","push"];
-const toChat=d=>{const o=d.data();return{id:o.d,uid:o.uid,u:o.phone,f:o.f,t:o.t,d:o.d,img:o.img,r:0}};
+const toChat=d=>{const o=d.data();return{id:o.d,uid:o.uid,u:o.phone,f:o.f,t:o.t,d:o.d,img:o.img,att:o.att,bot:o.bot,r:o.bot&&o.f==='u'?1:0}};
 const toTix=d=>{const o=d.data();let rep=[];try{rep=JSON.parse(o.rep)}catch(e){}return{id:o.d,fid:d.id,uid:o.uid,p:o.phone,no:o.no,cat:o.cat,sub:o.sub,msg:o.msg,s:o.s,d:o.d,rep}};
 const toNote=d=>{const o=d.data();return{id:o.d,uid:o.uid,p:o.phone,t:o.t,d:o.d,r:0}};
 // পড়া হয়েছে কিনা ফোনে মনে রাখা হয়
@@ -2036,16 +2036,35 @@ window.bulkSave=()=>{if(!need(['order']))return;const L=Object.values(S.shop||[]
 window.contactSave=()=>{if(!need([]))return;const v=id=>($(id).value||'').trim();
   const help=v('#ct_h');if(!/^01[3-9]\d{8}$/.test(help))return toast('হেল্পলাইনে ১১ সংখ্যার নম্বর দিন','err');
   Object.assign(S.cfg,{help,wa:v('#ct_w'),imo:v('#ct_i'),tg:v('#ct_t')});lg('যোগাযোগ নম্বর বদল');done_()};
-
 // অটো চ্যাট বটের শুরুর প্রশ্ন-উত্তর (অ্যাডমিন বদলাতে পারেন)
-const BOTHI='আসসালামু আলাইকুম {name}! আমি মুজাহিদ টেলিকম সহকারী। আপনার প্রশ্ন লিখুন অথবা নিচের বাটন চাপুন।';
+const BOTHI='আসসালামু আলাইকুম {name}! আমি মুজাহিদ টেলিকম সহকারী। নিচ থেকে বিষয় বেছে নিন, অথবা আপনার প্রশ্ন লিখুন।';
+const BOTCAT=['রিচার্জ ও অফার','টাকা ও লেনদেন','বিল ও লোন','অ্যাকাউন্ট ও নিরাপত্তা','পুরস্কার','সাহায্য'];
 const BOTDEF=[
-{q:'রিচার্জ করব কীভাবে',k:'রিচার্জ,recharge,ফ্লেক্সি',a:'হোমে "মোবাইল রিচার্জ" চাপুন, নম্বর ও টাকা দিন, তারপর পিন দিয়ে নিশ্চিত করুন।',to:'topup'},
-{q:'টাকা যোগ করব কীভাবে',k:'টাকা যোগ,ডিপোজিট,এড মানি,add money,deposit',a:'"টাকা যোগ" চাপুন, পরিমাণ দিন, তারপর পেমেন্ট পদ্ধতি বেছে নিন। সর্বনিম্ন ৳{mindep}।',to:'fund'},
-{q:'টাকা কেটেছে, ব্যালেন্সে আসেনি',k:'টাকা কেটে,কেটেছে,ব্যালেন্সে আসেনি,যোগ হয়নি,টাকা পাইনি',a:'দুঃখিত। ট্রানজেকশন আইডি, পাঠানো নম্বর আর পেমেন্টের স্ক্রিনশট এখানে পাঠান, যাচাই করে জানানো হবে। আপনার পিন বা ওটিপি পাঠাবেন না।',to:'',ag:1},
-{q:'রিচার্জ পৌঁছায়নি',k:'রিচার্জ আসেনি,রিচার্জ পাইনি,রিচার্জ হয়নি,ভুল নম্বরে',a:'লেনদেন পাতায় অর্ডারের অবস্থা দেখুন। "সম্পন্ন" দেখালেও না পেলে নম্বর, টাকা ও সময় লিখে এজেন্টকে পাঠান।',to:'hist',ag:1},
-{q:'পিন ভুলে গেছি',k:'পিন,pin,পাসওয়ার্ড,password',a:'লগইন পাতায় "পিন ভুলে গেছেন?" চাপুন। পিন বা ওটিপি কাউকে বলবেন না।',to:'acct'},
-{q:'লোন নেব',k:'লোন,ধার,loan',a:'লোন পাতায় আপনার সীমা ও শর্ত দেখুন।',to:'loan'},
+{c:0,q:'রিচার্জ করব কীভাবে',k:'রিচার্জ,recharge,ফ্লেক্সি',a:'হোমে "রিচার্জ" চাপুন, নম্বর ও টাকা দিন, তারপর পিন দিয়ে নিশ্চিত করুন।',to:'topup'},
+{c:0,q:'অফার প্যাক কিনব কীভাবে',k:'প্যাক কিনব,অফার কিনব,অফার নেব,প্যাক নেব',a:'"অফার" পাতায় অপারেটর বেছে প্যাক নিন, নম্বর দিন ও পিন দিয়ে নিশ্চিত করুন।',to:'offers'},
+{c:0,q:'রিচার্জ হতে কত সময় লাগে',k:'কত সময় লাগে,কতক্ষণ,কত সময়,কখন পাব,দেরি হচ্ছে',a:'সাধারণত ৫-৩০ মিনিটে অর্ডার সম্পন্ন হয়। অবস্থা "লেনদেন" পাতায় দেখুন।',to:'hist'},
+{c:0,q:'রিচার্জ পৌঁছায়নি',k:'রিচার্জ আসেনি,রিচার্জ পাইনি,রিচার্জ হয়নি,রিচার্জ পৌঁছায়নি',a:'লেনদেন পাতায় অর্ডারের অবস্থা দেখুন। "সম্পন্ন" দেখালেও না পেলে নম্বর, টাকা ও সময় লিখে এজেন্টকে পাঠান।',to:'hist',ag:1},
+{c:0,q:'ভুল নম্বরে রিচার্জ হয়েছে',k:'ভুল নম্বর,ভুল নাম্বার',a:'সাথে সাথে সঠিক ও ভুল নম্বর, টাকা ও সময় লিখে এজেন্টকে পাঠান। সম্পন্ন হওয়া রিচার্জ ফেরত না-ও আসতে পারে।',to:'hist',ag:1},
+{c:1,q:'টাকা যোগ করব কীভাবে',k:'টাকা যোগ,ডিপোজিট,এড মানি,add money,deposit',a:'"টাকা যোগ" চাপুন, পরিমাণ দিন, তারপর পেমেন্ট পদ্ধতি বেছে নিন। সর্বনিম্ন ৳{mindep}।',to:'fund'},
+{c:1,q:'টাকা কেটেছে, ব্যালেন্সে আসেনি',k:'টাকা কেটে,কেটেছে,ব্যালেন্সে আসেনি,যোগ হয়নি,টাকা পাইনি',a:'দুঃখিত। ট্রানজেকশন আইডি, পাঠানো নম্বর আর পেমেন্টের স্ক্রিনশট এখানে পাঠান, যাচাই করে জানানো হবে। আপনার পিন বা ওটিপি পাঠাবেন না।',to:'',ag:1},
+{c:1,q:'ব্যালেন্স ট্রান্সফার করব',k:'ট্রান্সফার,transfer,ব্যালেন্স পাঠাব',a:'"ট্রান্সফার" পাতায় প্রাপকের নম্বর ও টাকা দিন। পাঠানোর আগে নম্বরটি ভালো করে মিলিয়ে নিন।',to:'xf'},
+{c:1,q:'লেনদেনের হিসাব দেখব',k:'লেনদেনের হিসাব,হিস্টরি,history,স্টেটমেন্ট,মাসিক হিসাব',a:'অ্যাকাউন্টের "ওয়ালেট ও বিবরণী" অথবা "লেনদেন" পাতায় সব হিসাব দেখতে পাবেন।',to:'wal'},
+{c:1,q:'টাকা ফেরত পাব কীভাবে',k:'টাকা ফেরত,রিফান্ড,refund,অর্ডার বাতিল',a:'অর্ডার ব্যর্থ হলে টাকা ওয়ালেটে ফেরত যায়। না পেলে অর্ডারের তথ্য লিখে এজেন্টকে পাঠান।',to:'hist',ag:1},
+{c:2,q:'বিল দেব কীভাবে',k:'বিল,bill,বিদ্যুৎ,গ্যাস,ডিটিএইচ',a:'হোমে "বিল পেমেন্ট" চাপুন, বিলের ধরন বেছে তথ্য দিন। কার্ডের CVV, মেয়াদ, ওটিপি বা পিন কখনো দেবেন না।',to:'bill'},
+{c:2,q:'লোন নেব',k:'লোন,ধার নেব,ধার চাই,loan',a:'লোন পাতায় আপনার সীমা ও শর্ত দেখুন।',to:'loan'},
+{c:3,q:'পিন বদলাব',k:'পিন বদল,পিন পরিবর্তন,change pin',a:'অ্যাকাউন্টের "সিকিউরিটি" থেকে বর্তমান পিন দিয়ে নতুন ৬ সংখ্যার পিন সেট করুন।',to:'sec'},
+{c:3,q:'পিন ভুলে গেছি',k:'পিন ভুলে,পিন,pin,পাসওয়ার্ড,password',a:'লগইন পাতায় "পিন ভুলে গেছেন?" চাপুন। পিন বা ওটিপি কাউকে বলবেন না।',to:''},
+{c:3,q:'ফিঙ্গারপ্রিন্ট লক চালু করব',k:'ফিঙ্গার,fingerprint,আঙুল',a:'অ্যাকাউন্টের "সিকিউরিটি" অংশে ফিঙ্গারপ্রিন্ট লক চালু করুন। আপনার ফোনে ফিঙ্গারপ্রিন্ট সেট করা থাকতে হবে।',to:'sec'},
+{c:3,q:'নাম বা ছবি বদলাব',k:'নাম বদল,ছবি বদল,প্রোফাইল',a:'অ্যাকাউন্ট পাতার "ব্যক্তিগত তথ্য" ও "প্রোফাইল ছবি" থেকে বদলাতে পারবেন।',to:'info'},
+{c:3,q:'মোবাইল নম্বর বদলাব',k:'নম্বর আপডেট,নম্বর বদল,নাম্বার বদল',a:'অ্যাকাউন্ট পাতার "নম্বর আপডেট" থেকে অনুরোধ করুন।',to:'acct'},
+{c:3,q:'আমার টাকা কি নিরাপদ',k:'নিরাপদ,নিরাপত্তা,হ্যাক,প্রতারণা',a:'আপনার পিন ও ওটিপি কাউকে দেবেন না, আমরাও চাই না। সন্দেহ হলে সাথে সাথে পিন বদলান ও আমাদের জানান।',to:'sec',ag:1},
+{c:3,q:'ভাষা বা থিম বদলাব',k:'থিম,theme,ভাষা,language,ইংরেজি,রং বদল',a:'অ্যাকাউন্ট পাতার "থিম বাছুন" অথবা "ভাষা (Language)" চাপুন।',to:'acct'},
+{c:4,q:'রেফার করে কী পাব',k:'রেফার,refer,ইনভাইট',a:'"রেফারেল" পাতায় আপনার কোড ও বর্তমান সুবিধা দেখুন, বন্ধুকে কোডটি পাঠান।',to:'ref'},
+{c:4,q:'পয়েন্ট কীভাবে পাব',k:'পয়েন্ট কীভাবে,পয়েন্ট পাব,পয়েন্ট ভাঙাব,পয়েন্ট ভাঙান',a:'"পয়েন্ট" পাতায় পয়েন্টের নিয়ম, ইতিহাস ও ব্যালেন্সে রূপান্তর দেখুন।',to:'pts'},
+{c:4,q:'কুপন, স্পিন ও বোনাস',k:'কুপন,coupon,স্পিন,বোনাস,স্ক্র্যাচ,ক্যাশব্যাক',a:'"রিওয়ার্ড" পাতায় চলতি কুপন ও বোনাস দেখুন। কোনটি চালু আছে সেখানেই লেখা থাকে।',to:'rew'},
+{c:5,q:'অভিযোগ জানাব',k:'অভিযোগ,টিকিট,complain,সমস্যা হচ্ছে',a:'"সাপোর্ট" পাতায় নতুন টিকিট খুলুন, অথবা এখানেই সমস্যাটি লিখে এজেন্টকে পাঠান।',to:'help',ag:1},
+{c:5,q:'আপনারা কী কী সেবা দেন',k:'কি কি সেবা,কী কী সেবা,কি সেবা,কী সেবা',a:'মোবাইল রিচার্জ, অফার প্যাক, বিল পেমেন্ট, ব্যালেন্স ট্রান্সফার, লোন, রেফারেল ও রিওয়ার্ড।',to:'home'},
+{c:5,q:'রিসেলার হতে চাই',k:'রিসেলার,reseller,এজেন্ট হতে,কমিশন',a:'অ্যাকাউন্টের "অ্যাকাউন্ট আপগ্রেড" থেকে সুবিধা দেখে আবেদন করুন।',to:'acct',ag:1},
 {q:'',k:'সালাম,হ্যালো,হাই,hello',a:'ওয়ালাইকুম আসসালাম! কীভাবে সাহায্য করতে পারি?',to:''},
 {q:'',k:'ধন্যবাদ,thanks,thank you',a:'আপনাকেও ধন্যবাদ। মুজাহিদ টেলিকমের সাথেই থাকুন।',to:''}];
 
@@ -2060,10 +2079,41 @@ window.botEdit=()=>{if(!need([]))return;sheet(`<b>🤖 অটো চ্যাট
 ${qaA().map((x,i)=>`<div class="row"><div>${esc(x.q||x.k)}<small>${esc(x.a).slice(0,70)}</small></div><div style="display:flex;gap:6px"><button class="bt o s" onclick="botForm(${i})">✎</button><button class="bt d s" onclick="botDel(${i})">✕</button></div></div>`).join('')}`);aiState()};
 const aiState=async()=>{let t;try{t=(await api('/x',{op:'ai-state'})).on?'✅ AI চালু আছে':'AI বন্ধ আছে (সাধারণ বট চলছে)'}catch(e){t='সার্ভার: '+e.message}const el=document.getElementById('ai_st');if(el)el.textContent=t};
 window.aiSave=async off=>{if(!need([]))return;const key=off?'':$('#ai_key').value.trim();if(!off&&!key)return toast('আগে কী বসান','err');toast('পরীক্ষা হচ্ছে…');try{await api('/x',{op:'ai-set',key});$('#ai_key').value='';toast(off?'AI বন্ধ হলো':'✓ AI চালু হয়েছে','ok');aiState()}catch(e){toast(e.message,'err')}};
-window.botForm=i=>{const x=i<0?{q:'',k:'',a:'',to:''}:qaA()[i];sheet(`<b>${i<0?'নতুন প্রশ্ন':'প্রশ্ন বদলান'}</b><small>বাটনের লেখা (খালি রাখলে বাটন হবে না)</small><input id="bf_q" maxlength="60" value="${esc(x.q)}"><small>মূল শব্দ (কমা দিয়ে)। গ্রাহকের লেখায় এই শব্দ থাকলে উত্তর যাবে</small><input id="bf_k" value="${esc(x.k)}" placeholder="যেমন: সময়,কখন খোলা"><small>উত্তর</small><textarea id="bf_a" rows="4" maxlength="600">${esc(x.a)}</textarea><small>কোন পাতার বাটন দেখাবে</small><select id="bf_t">${[['','কোনোটি না'],['topup','রিচার্জ'],['fund','টাকা যোগ'],['hist','লেনদেন'],['offers','অফার'],['acct','অ্যাকাউন্ট'],['loan','লোন'],['pts','পয়েন্ট']].map(o=>`<option value="${o[0]}" ${x.to===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="bf_g" style="width:auto;margin:0" ${x.ag?'checked':''}> "এজেন্টের সাথে কথা বলুন" বাটন</label><button class="bt g" style="width:100%" onclick="botSaveQA(${i})">সেভ করুন</button>`)};
+window.botForm=i=>{const x=i<0?{q:'',k:'',a:'',to:''}:qaA()[i];sheet(`<b>${i<0?'নতুন প্রশ্ন':'প্রশ্ন বদলান'}</b><small>বাটনের লেখা (খালি রাখলে বাটন হবে না)</small><input id="bf_q" maxlength="60" value="${esc(x.q)}"><small>মূল শব্দ (কমা দিয়ে)। গ্রাহকের লেখায় এই শব্দ থাকলে উত্তর যাবে</small><input id="bf_k" value="${esc(x.k)}" placeholder="যেমন: সময়,কখন খোলা"><small>উত্তর</small><textarea id="bf_a" rows="4" maxlength="600">${esc(x.a)}</textarea><small>কোন বিষয়ের নিচে থাকবে</small><select id="bf_c">${[...BOTCAT,'অন্যান্য'].map((n,k)=>`<option value="${k}" ${(x.c??BOTCAT.length)==k?'selected':''}>${n}</option>`).join('')}</select><small>কোন পাতার বাটন দেখাবে</small><select id="bf_t">${[['','কোনোটি না'],['topup','রিচার্জ'],['fund','টাকা যোগ'],['hist','লেনদেন'],['offers','অফার'],['acct','অ্যাকাউন্ট'],['loan','লোন'],['pts','পয়েন্ট'],['home','হোম'],['bill','বিল পেমেন্ট'],['xf','ট্রান্সফার'],['wal','ওয়ালেট'],['sec','সিকিউরিটি'],['info','ব্যক্তিগত তথ্য'],['ref','রেফারেল'],['rew','রিওয়ার্ড'],['help','সাপোর্ট']].map(o=>`<option value="${o[0]}" ${x.to===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="bf_g" style="width:auto;margin:0" ${x.ag?'checked':''}> "এজেন্টের সাথে কথা বলুন" বাটন</label><button class="bt g" style="width:100%" onclick="botSaveQA(${i})">সেভ করুন</button>`)};
 const botPut=L=>{S.cfg.botQA=L;lg('চ্যাট বট বদল');save();toast('✓ সেভ হয়েছে','ok');botEdit()};
-window.botSaveQA=i=>{if(!need([]))return;const v=id=>$(id).value.trim(),x={q:v('#bf_q'),k:v('#bf_k')||v('#bf_q'),a:v('#bf_a'),to:v('#bf_t'),ag:$('#bf_g').checked?1:0};if(!x.k||!x.a)return toast('মূল শব্দ ও উত্তর দিন','err');const L=qaA().map(o=>({...o}));if(i<0)L.unshift(x);else L[i]=x;botPut(L.slice(0,100))};
+window.botSaveQA=i=>{if(!need([]))return;const v=id=>$(id).value.trim(),x={q:v('#bf_q'),k:v('#bf_k')||v('#bf_q'),a:v('#bf_a'),to:v('#bf_t'),c:+v('#bf_c'),ag:$('#bf_g').checked?1:0};if(!x.k||!x.a)return toast('মূল শব্দ ও উত্তর দিন','err');const L=qaA().map(o=>({...o}));if(i<0)L.unshift(x);else L[i]=x;botPut(L.slice(0,100))};
 window.botDel=i=>{if(!need([])||!confirm('মুছবেন?'))return;botPut(qaA().filter((_,k)=>k!==i))};
 window.botHiSave=()=>{if(!need([]))return;S.cfg.botHi=$('#bt_hi').value.trim();S.cfg.botOff=$('#bt_on').checked?0:1;lg('চ্যাট বট বদল');save();toast('✓ সেভ হয়েছে','ok')};
+
+// চ্যাটের ফাইল দেখা (গ্রাহক ও অ্যাডমিন দুই জায়গায়)
+const mzCache=new Map(),mzWait=new Set();
+const mzImg=t=>/^image\/(jpeg|png|webp|gif)$/.test(t),mzVid=t=>/^video\/(mp4|webm|ogg|quicktime|3gpp)$/.test(t),mzAud=t=>/^audio\/[\w.+-]+$/.test(t);
+const mzList=m=>{try{return JSON.parse(m.att||'[]').filter(f=>/^[a-z0-9]{8,32}$/.test(f.id)&&/^[\w-]{4,64}$/.test(m.uid))}catch(e){return[]}};
+const mzSize=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024)+' KB';
+const mzMedia=(f,url)=>mzImg(f.t)?`<img src="${url}" alt="ছবি" onclick="mzShow('${url}')">`:mzVid(f.t)?`<video src="${url}" controls playsinline preload="metadata"></video>`:mzAud(f.t)?`<audio src="${url}" controls></audio>`:'';
+const mzFile=(uid,f)=>{const url=mzCache.get(uid+'/'+f.id),show=url&&mzMedia(f,url);
+  return `<div class="mzf" data-f="${f.id}">${show||''}<button onclick="mzOpen('${uid}','${f.id}',1)"><i>${mzImg(f.t)?'🖼':mzVid(f.t)?'🎬':mzAud(f.t)?'🎵':'📄'}</i><span>${esc(f.n)}<small>${mzSize(+f.s||0)}</small></span><b>${url?'⬇':mzImg(f.t)||mzVid(f.t)?'দেখুন':'নামান'}</b></button></div>`};
+chBubble=function(m,adm){const mine=adm?m.f=='a':m.f=='u',L=mzList(m);
+  if(L.length)setTimeout(()=>L.filter(f=>mzImg(f.t)&&+f.s<2e6).forEach(f=>mzOpen(m.uid,f.id,0)),0);
+  const tag=m.bot?(m.f=='u'?'বটকে জিজ্ঞাসা':m.bot==2?'✨ AI-এর উত্তর':'🤖 বটের উত্তর'):'';
+  return `<div class="cb ${mine?'me':'ot'}${m.bot?' mzbot':''}">${tag?`<em class="mztag">${tag}</em>`:''}${m.img&&imgOK(m.img)?`<img src="${m.img}" alt="ছবি" loading="lazy" onclick="chView(${m.id})">`:''}${L.map(f=>mzFile(m.uid,f)).join('')}${m.t?`<p>${esc(m.t)}</p>`:''}<small>${fdt(m.d)}${mine&&m.r&&!m.bot?' · দেখা হয়েছে':''}</small></div>`};
+window.mzShow=url=>mdl(`<img src="${url}" alt="ছবি" style="width:100%;border-radius:12px;margin-top:8px"><a class="bt" style="display:flex;justify-content:center;text-decoration:none;color:#fff;margin-top:10px" href="${url}" download="chat.jpg">⬇ ডাউনলোড</a>`);
+window.mzOpen=async(uid,id,tap)=>{const k=uid+'/'+id,m=(S.chat||[]).find(x=>x.uid===uid&&mzList(x).some(f=>f.id===id));if(!m)return;const f=mzList(m).find(x=>x.id===id);
+  const paint=()=>document.querySelectorAll(`.mzf[data-f="${id}"]`).forEach(e=>e.outerHTML=mzFile(uid,f));
+  const save_=url=>{const a=document.createElement('a');a.href=url;a.download=f.n;document.body.appendChild(a);a.click();a.remove()};
+  if(mzCache.has(k)){if(tap)save_(mzCache.get(k));else paint();return}
+  if(mzWait.has(k))return;mzWait.add(k);if(tap)toast('ফাইল আসছে…');
+  try{const n=Math.ceil(f.s/262144),parts=[];for(let i=0;i<n;i+=3)await Promise.all([i,i+1,i+2].filter(x=>x<n).map(async x=>{const r=await api(me().admin?'/adm-file':'/file-get',{uid,id,i:x});parts[x]=Uint8Array.from(atob(r.data),c=>c.charCodeAt(0))}));
+    // ছবি, ভিডিও, অডিও ছাড়া কিছুই ব্রাউজারে খোলা হয় না (ক্ষতিকর ফাইল ঠেকাতে)
+    const url=URL.createObjectURL(new Blob(parts,{type:mzImg(f.t)||mzVid(f.t)||mzAud(f.t)?f.t:'application/octet-stream'}));mzCache.set(k,url);paint();
+    if(tap&&!mzImg(f.t)&&!mzVid(f.t)&&!mzAud(f.t))save_(url)}
+  catch(e){if(tap)toast(e.message,'err')}finally{mzWait.delete(k)}};
+let mzSw=0;setInterval(()=>{const u=me&&me();if(u&&Date.now()-mzSw>18e5){mzSw=Date.now();api('/x',{op:'sweep'}).catch(()=>{})}},15000);
+document.head.appendChild(elx(`<style>
+.mzf{margin:4px 0;min-width:200px}.mzf img,.mzf video{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-bottom:4px}.mzf audio{width:100%}
+.mzf button{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border-radius:12px;border:1px solid rgba(128,128,128,.35);background:var(--c);color:var(--t);font:inherit;text-align:left;cursor:pointer}
+.mzf button i{font-style:normal;font-size:20px}.mzf button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.mzf button small{display:block;opacity:.7}.mzf button b{font-size:12px}
+.mztag{display:block;font-style:normal;font-size:11px;font-weight:700;opacity:.75;margin-bottom:2px}.cb.mzbot{opacity:.93;border-style:dashed}
+</style>`));
 </script>
 </body></html>

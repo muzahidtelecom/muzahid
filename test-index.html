@@ -1366,7 +1366,7 @@ if(tab=='home')h=homeView(u);if(tab=='_old')h=head('')+`<div class="w"><div clas
 if(tab=='pack')h=head('প্যাক কিনুন')+`<div class="w">${S.packs.map(k=>`<div class="cd row"><div><b>${esc(k.name)}</b><small>${k.type} · মেয়াদ ${k.days} দিন</small></div><div style="text-align:right"><b>${T(k.price)}</b><br><button class="bt s" onclick="buy(${k.id})">কিনুন</button></div></div>`).join('')}</div>`;
 if(tab=='rch')h=head('মোবাইল রিচার্জ')+`<div class="w"><div class="cd"><small style="color:var(--m)">${esc(S.cfg.note)}</small><input id="rn" inputmode="numeric" maxlength="11" placeholder="মোবাইল নম্বর" value="${rv||u.p}"><div class="ch">${['প্রিপেইড','পোস্টপেইড'].map(o=>`<span class="${tp==o?'on':''}" onclick="rv=$('#rn').value;tp='${o}';render()">${o}</span>`).join('')}</div><div class="ch">${['GP','Robi','Airtel','Banglalink','Teletalk','Skitto'].map(o=>`<span class="${op==o?'on':''}" onclick="rv=$('#rn').value;op='${o}';render()">${o}</span>`).join('')}</div><div class="ch">${[20,50,100,200,500].map(v=>`<span class="${rc==v?'on':''}" onclick="rv=$('#rn').value;rc=${v};render()">${T(v)}</span>`).join('')}</div><input id="ra" inputmode="numeric" placeholder="অথবা টাকার পরিমাণ লিখুন" value="${rc}"><button class="bt" style="width:100%;margin-top:6px" onclick="rech()">রিচার্জ করুন</button></div></div>`;
 if(tab=='dep')h=head('ডিপোজিট')+`<div class="w"><div class="cd"><div class="ch">${GWM().map(m=>`<span class="${mth==m?'on':''}" onclick="mth='${m}';render()">${m}</span>`).join('')}</div><small style="color:var(--m)">${esc(mth)} নম্বর (Send Money): <b style="color:var(--t)">${esc(S.cfg[mth.toLowerCase()]||'অ্যাডমিনের কাছ থেকে জেনে নিন')}</b><br>টাকা পাঠিয়ে নিচে ট্রানজেকশন আইডি দিন। যাচাইয়ের পর ব্যালেন্সে যোগ হবে।<br>${esc(S.cfg.note)}</small><input id="da" inputmode="numeric" placeholder="টাকার পরিমাণ"><input id="dt" placeholder="ট্রানজেকশন আইডি"><button class="bt" style="width:100%" onclick="dep()">রিকোয়েস্ট পাঠান</button></div></div>`;
-if(tab=='shop')h=shopView(u);if(tab=='prd')h=prdView(u);if(tab=='wal')h=walView(u);if(tab=='pts')h=ptsView(u);if(tab=='ref')h=refView(u);if(tab=='help')h=helpView(u);if(tab=='nts')h=ntsView(u);if(tab=='loan')h=loanView(u);if(tab=='sc')h=scView(u);if(tab=='upg')h=upgView(u);if(tab=='cm')h=comView(u);if(tab=='dev')h=devView(u);if(tab=='info')h=infoView(u);if(tab=='num')h=numView(u);if(tab=='offers')h=offersView(u);if(tab=='topup')h=topupView(u);if(tab=='fund')h=fundView(u);if(tab=='acct')h=acctView(u);if(tab=='tally')h=tallyView(u);if(tab=='sec')h=sub('সিকিউরিটি','acct')+`<div class="w" style="margin-top:12px">${pinCard()}${recCard()}</div>`;if(tab=='bill')h=billView(u);if(tab=='xf')h=head('ব্যালেন্স ট্রান্সফার')+`<div class="w"><div class="cd"><input id="tn" inputmode="numeric" placeholder="প্রাপকের নম্বর"><input id="ta" inputmode="numeric" placeholder="টাকার পরিমাণ"><button class="bt" style="width:100%" onclick="xfer()">পাঠান</button></div></div>`;
+if(tab=='shop')h=shopView(u);if(tab=='prd')h=prdView(u);if(tab=='wal')h=walView(u);if(tab=='pts')h=ptsView(u);if(tab=='ref')h=refView(u);if(tab=='help')h=helpView(u);if(tab=='nts')h=ntsView(u);if(tab=='loan')h=loanView(u);if(tab=='sc')h=scView(u);if(tab=='upg')h=upgView(u);if(tab=='cm')h=comView(u);if(tab=='dev')h=devView(u);if(tab=='info')h=infoView(u);if(tab=='num')h=numView(u);if(tab=='offers')h=offersView(u);if(tab=='topup')h=topupView(u);if(tab=='fund')h=fundView(u);if(tab=='acct')h=acctView(u);if(tab=='tally')h=tallyView(u);if(tab=='sec')h=sub('সিকিউরিটি','acct')+`<div class="w" style="margin-top:12px">${pinCard()}${recCard()}</div>`;if(tab=='bill')h=billView(u);if(tab=='xf')h=mzXf(u);
 if(tab=='hist')h=histView(u); if(tab=='chat')h=chatView(u); if(tab=='rh')h=rhView(u);
 if(tab=='rew')h=rewView(u)}
 a.innerHTML=h+nav();popup(u)}
@@ -3722,7 +3722,7 @@ async function api(path,body){
   const d=await r.json(); if(!r.ok) throw Object.assign(Error(d.error||"সমস্যা হয়েছে"),{dead:d.dead}); return d;
 }
 const CATS=["packs","shop","banners","billT","faq","notes","push"];
-const toChat=d=>{const o=d.data();return{id:o.d,uid:o.uid,u:o.phone,f:o.f,t:o.t,d:o.d,img:o.img,r:0}};
+const toChat=d=>{const o=d.data();return{id:o.d,uid:o.uid,u:o.phone,f:o.f,t:o.t,d:o.d,img:o.img,att:o.att,bot:o.bot,r:o.bot&&o.f==='u'?1:0}};
 const toTix=d=>{const o=d.data();let rep=[];try{rep=JSON.parse(o.rep)}catch(e){}return{id:o.d,fid:d.id,uid:o.uid,p:o.phone,no:o.no,cat:o.cat,sub:o.sub,msg:o.msg,s:o.s,d:o.d,rep}};
 const toNote=d=>{const o=d.data();return{id:o.d,uid:o.uid,p:o.phone,t:o.t,d:o.d,r:0}};
 // পড়া হয়েছে কিনা ফোনে মনে রাখা হয়
@@ -4036,7 +4036,7 @@ A.onAuthStateChanged(auth,u=>{
   mine("led","uid",d=>leds=d.map(x=>x.data()));
   mine("refs","by",d=>refs=d.map(toRef));
   mine("reqs","uid",d=>reqs=d.map(toReq));
-  mine("chat","uid",d=>chat=d.map(toChat));
+  mine("chat","uid",d=>chat=d.map(toChat).filter(x=>!x.bot));
   mine("tix","uid",d=>tix=d.map(toTix).sort((a,b)=>b.d-a.d));
   mine("inbox","uid",d=>notes=d.map(toNote).sort((a,b)=>b.d-a.d).slice(0,100));
   verify();
@@ -4390,16 +4390,35 @@ document.head.appendChild(elx(`<style>
 .dcard .go{position:relative;z-index:1;background:#fff;color:#2b2a84;font-weight:800;font-size:13.5px;padding:10px 14px;border-radius:99px;white-space:nowrap}
 .dcard .sky{height:44px;left:auto;width:65%;color:rgba(255,255,255,.14)}
 </style>`));
-
 // অটো চ্যাট বটের শুরুর প্রশ্ন-উত্তর (অ্যাডমিন বদলাতে পারেন)
-const BOTHI='আসসালামু আলাইকুম {name}! আমি মুজাহিদ টেলিকম সহকারী। আপনার প্রশ্ন লিখুন অথবা নিচের বাটন চাপুন।';
+const BOTHI='আসসালামু আলাইকুম {name}! আমি মুজাহিদ টেলিকম সহকারী। নিচ থেকে বিষয় বেছে নিন, অথবা আপনার প্রশ্ন লিখুন।';
+const BOTCAT=['রিচার্জ ও অফার','টাকা ও লেনদেন','বিল ও লোন','অ্যাকাউন্ট ও নিরাপত্তা','পুরস্কার','সাহায্য'];
 const BOTDEF=[
-{q:'রিচার্জ করব কীভাবে',k:'রিচার্জ,recharge,ফ্লেক্সি',a:'হোমে "মোবাইল রিচার্জ" চাপুন, নম্বর ও টাকা দিন, তারপর পিন দিয়ে নিশ্চিত করুন।',to:'topup'},
-{q:'টাকা যোগ করব কীভাবে',k:'টাকা যোগ,ডিপোজিট,এড মানি,add money,deposit',a:'"টাকা যোগ" চাপুন, পরিমাণ দিন, তারপর পেমেন্ট পদ্ধতি বেছে নিন। সর্বনিম্ন ৳{mindep}।',to:'fund'},
-{q:'টাকা কেটেছে, ব্যালেন্সে আসেনি',k:'টাকা কেটে,কেটেছে,ব্যালেন্সে আসেনি,যোগ হয়নি,টাকা পাইনি',a:'দুঃখিত। ট্রানজেকশন আইডি, পাঠানো নম্বর আর পেমেন্টের স্ক্রিনশট এখানে পাঠান, যাচাই করে জানানো হবে। আপনার পিন বা ওটিপি পাঠাবেন না।',to:'',ag:1},
-{q:'রিচার্জ পৌঁছায়নি',k:'রিচার্জ আসেনি,রিচার্জ পাইনি,রিচার্জ হয়নি,ভুল নম্বরে',a:'লেনদেন পাতায় অর্ডারের অবস্থা দেখুন। "সম্পন্ন" দেখালেও না পেলে নম্বর, টাকা ও সময় লিখে এজেন্টকে পাঠান।',to:'hist',ag:1},
-{q:'পিন ভুলে গেছি',k:'পিন,pin,পাসওয়ার্ড,password',a:'লগইন পাতায় "পিন ভুলে গেছেন?" চাপুন। পিন বা ওটিপি কাউকে বলবেন না।',to:'acct'},
-{q:'লোন নেব',k:'লোন,ধার,loan',a:'লোন পাতায় আপনার সীমা ও শর্ত দেখুন।',to:'loan'},
+{c:0,q:'রিচার্জ করব কীভাবে',k:'রিচার্জ,recharge,ফ্লেক্সি',a:'হোমে "রিচার্জ" চাপুন, নম্বর ও টাকা দিন, তারপর পিন দিয়ে নিশ্চিত করুন।',to:'topup'},
+{c:0,q:'অফার প্যাক কিনব কীভাবে',k:'প্যাক কিনব,অফার কিনব,অফার নেব,প্যাক নেব',a:'"অফার" পাতায় অপারেটর বেছে প্যাক নিন, নম্বর দিন ও পিন দিয়ে নিশ্চিত করুন।',to:'offers'},
+{c:0,q:'রিচার্জ হতে কত সময় লাগে',k:'কত সময় লাগে,কতক্ষণ,কত সময়,কখন পাব,দেরি হচ্ছে',a:'সাধারণত ৫-৩০ মিনিটে অর্ডার সম্পন্ন হয়। অবস্থা "লেনদেন" পাতায় দেখুন।',to:'hist'},
+{c:0,q:'রিচার্জ পৌঁছায়নি',k:'রিচার্জ আসেনি,রিচার্জ পাইনি,রিচার্জ হয়নি,রিচার্জ পৌঁছায়নি',a:'লেনদেন পাতায় অর্ডারের অবস্থা দেখুন। "সম্পন্ন" দেখালেও না পেলে নম্বর, টাকা ও সময় লিখে এজেন্টকে পাঠান।',to:'hist',ag:1},
+{c:0,q:'ভুল নম্বরে রিচার্জ হয়েছে',k:'ভুল নম্বর,ভুল নাম্বার',a:'সাথে সাথে সঠিক ও ভুল নম্বর, টাকা ও সময় লিখে এজেন্টকে পাঠান। সম্পন্ন হওয়া রিচার্জ ফেরত না-ও আসতে পারে।',to:'hist',ag:1},
+{c:1,q:'টাকা যোগ করব কীভাবে',k:'টাকা যোগ,ডিপোজিট,এড মানি,add money,deposit',a:'"টাকা যোগ" চাপুন, পরিমাণ দিন, তারপর পেমেন্ট পদ্ধতি বেছে নিন। সর্বনিম্ন ৳{mindep}।',to:'fund'},
+{c:1,q:'টাকা কেটেছে, ব্যালেন্সে আসেনি',k:'টাকা কেটে,কেটেছে,ব্যালেন্সে আসেনি,যোগ হয়নি,টাকা পাইনি',a:'দুঃখিত। ট্রানজেকশন আইডি, পাঠানো নম্বর আর পেমেন্টের স্ক্রিনশট এখানে পাঠান, যাচাই করে জানানো হবে। আপনার পিন বা ওটিপি পাঠাবেন না।',to:'',ag:1},
+{c:1,q:'ব্যালেন্স ট্রান্সফার করব',k:'ট্রান্সফার,transfer,ব্যালেন্স পাঠাব',a:'"ট্রান্সফার" পাতায় প্রাপকের নম্বর ও টাকা দিন। পাঠানোর আগে নম্বরটি ভালো করে মিলিয়ে নিন।',to:'xf'},
+{c:1,q:'লেনদেনের হিসাব দেখব',k:'লেনদেনের হিসাব,হিস্টরি,history,স্টেটমেন্ট,মাসিক হিসাব',a:'অ্যাকাউন্টের "ওয়ালেট ও বিবরণী" অথবা "লেনদেন" পাতায় সব হিসাব দেখতে পাবেন।',to:'wal'},
+{c:1,q:'টাকা ফেরত পাব কীভাবে',k:'টাকা ফেরত,রিফান্ড,refund,অর্ডার বাতিল',a:'অর্ডার ব্যর্থ হলে টাকা ওয়ালেটে ফেরত যায়। না পেলে অর্ডারের তথ্য লিখে এজেন্টকে পাঠান।',to:'hist',ag:1},
+{c:2,q:'বিল দেব কীভাবে',k:'বিল,bill,বিদ্যুৎ,গ্যাস,ডিটিএইচ',a:'হোমে "বিল পেমেন্ট" চাপুন, বিলের ধরন বেছে তথ্য দিন। কার্ডের CVV, মেয়াদ, ওটিপি বা পিন কখনো দেবেন না।',to:'bill'},
+{c:2,q:'লোন নেব',k:'লোন,ধার নেব,ধার চাই,loan',a:'লোন পাতায় আপনার সীমা ও শর্ত দেখুন।',to:'loan'},
+{c:3,q:'পিন বদলাব',k:'পিন বদল,পিন পরিবর্তন,change pin',a:'অ্যাকাউন্টের "সিকিউরিটি" থেকে বর্তমান পিন দিয়ে নতুন ৬ সংখ্যার পিন সেট করুন।',to:'sec'},
+{c:3,q:'পিন ভুলে গেছি',k:'পিন ভুলে,পিন,pin,পাসওয়ার্ড,password',a:'লগইন পাতায় "পিন ভুলে গেছেন?" চাপুন। পিন বা ওটিপি কাউকে বলবেন না।',to:''},
+{c:3,q:'ফিঙ্গারপ্রিন্ট লক চালু করব',k:'ফিঙ্গার,fingerprint,আঙুল',a:'অ্যাকাউন্টের "সিকিউরিটি" অংশে ফিঙ্গারপ্রিন্ট লক চালু করুন। আপনার ফোনে ফিঙ্গারপ্রিন্ট সেট করা থাকতে হবে।',to:'sec'},
+{c:3,q:'নাম বা ছবি বদলাব',k:'নাম বদল,ছবি বদল,প্রোফাইল',a:'অ্যাকাউন্ট পাতার "ব্যক্তিগত তথ্য" ও "প্রোফাইল ছবি" থেকে বদলাতে পারবেন।',to:'info'},
+{c:3,q:'মোবাইল নম্বর বদলাব',k:'নম্বর আপডেট,নম্বর বদল,নাম্বার বদল',a:'অ্যাকাউন্ট পাতার "নম্বর আপডেট" থেকে অনুরোধ করুন।',to:'acct'},
+{c:3,q:'আমার টাকা কি নিরাপদ',k:'নিরাপদ,নিরাপত্তা,হ্যাক,প্রতারণা',a:'আপনার পিন ও ওটিপি কাউকে দেবেন না, আমরাও চাই না। সন্দেহ হলে সাথে সাথে পিন বদলান ও আমাদের জানান।',to:'sec',ag:1},
+{c:3,q:'ভাষা বা থিম বদলাব',k:'থিম,theme,ভাষা,language,ইংরেজি,রং বদল',a:'অ্যাকাউন্ট পাতার "থিম বাছুন" অথবা "ভাষা (Language)" চাপুন।',to:'acct'},
+{c:4,q:'রেফার করে কী পাব',k:'রেফার,refer,ইনভাইট',a:'"রেফারেল" পাতায় আপনার কোড ও বর্তমান সুবিধা দেখুন, বন্ধুকে কোডটি পাঠান।',to:'ref'},
+{c:4,q:'পয়েন্ট কীভাবে পাব',k:'পয়েন্ট কীভাবে,পয়েন্ট পাব,পয়েন্ট ভাঙাব,পয়েন্ট ভাঙান',a:'"পয়েন্ট" পাতায় পয়েন্টের নিয়ম, ইতিহাস ও ব্যালেন্সে রূপান্তর দেখুন।',to:'pts'},
+{c:4,q:'কুপন, স্পিন ও বোনাস',k:'কুপন,coupon,স্পিন,বোনাস,স্ক্র্যাচ,ক্যাশব্যাক',a:'"রিওয়ার্ড" পাতায় চলতি কুপন ও বোনাস দেখুন। কোনটি চালু আছে সেখানেই লেখা থাকে।',to:'rew'},
+{c:5,q:'অভিযোগ জানাব',k:'অভিযোগ,টিকিট,complain,সমস্যা হচ্ছে',a:'"সাপোর্ট" পাতায় নতুন টিকিট খুলুন, অথবা এখানেই সমস্যাটি লিখে এজেন্টকে পাঠান।',to:'help',ag:1},
+{c:5,q:'আপনারা কী কী সেবা দেন',k:'কি কি সেবা,কী কী সেবা,কি সেবা,কী সেবা',a:'মোবাইল রিচার্জ, অফার প্যাক, বিল পেমেন্ট, ব্যালেন্স ট্রান্সফার, লোন, রেফারেল ও রিওয়ার্ড।',to:'home'},
+{c:5,q:'রিসেলার হতে চাই',k:'রিসেলার,reseller,এজেন্ট হতে,কমিশন',a:'অ্যাকাউন্টের "অ্যাকাউন্ট আপগ্রেড" থেকে সুবিধা দেখে আবেদন করুন।',to:'acct',ag:1},
 {q:'',k:'সালাম,হ্যালো,হাই,hello',a:'ওয়ালাইকুম আসসালাম! কীভাবে সাহায্য করতে পারি?',to:''},
 {q:'',k:'ধন্যবাদ,thanks,thank you',a:'আপনাকেও ধন্যবাদ। মুজাহিদ টেলিকমের সাথেই থাকুন।',to:''}];
 
@@ -4422,7 +4441,16 @@ const LIVE=[
 ['বিকাশ,নগদ,রকেট,পেমেন্ট নম্বর,bkash,nagad',()=>{const L=[['বিকাশ',S.cfg.bkash],['নগদ',S.cfg.nagad],['রকেট',S.cfg.rocket],['উপায়',S.cfg.upay]].filter(x=>real(x[1]));return[L.length?'পেমেন্ট নম্বর:\n'+L.map(x=>`• ${x[0]}: ${x[1]}`).join('\n'):'"টাকা যোগ" পাতায় পেমেন্ট পদ্ধতি দেখুন।','fund','টাকা যোগ']}],
 ['হেল্পলাইন,যোগাযোগ,কল করব,ফোন নম্বর',()=>[`আমাদের হেল্পলাইন: ${fill('{help}')}`,'help','সাপোর্ট']],
 ['নোটিশ,আপডেট,ঘোষণা,সার্ভার',()=>{const n=Date.now(),L=[...(S.cfg.sch||[]).filter(x=>(!x.st||x.st<=n)&&(!x.en||x.en>n)).map(x=>x.t),S.cfg.note].filter(Boolean);return[L.length?L.join('\n'):'এই মুহূর্তে কোনো ঘোষণা নেই।','','']}]];
-function answer(q){const t=norm(q);let best=null,sc=0;
+const en=s=>String(s).replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+// "017... নম্বরে ৫০ টাকা রিচার্জ দাও" — পাতা সাজিয়ে দেয়, নিশ্চিত করেন গ্রাহক
+function task(q){const t=en(norm(q));if(/আসেনি|পাইনি|হয়নি|কেটে|ভুল|কেন|সমস্যা|ফেরত|কীভাবে|কিভাবে/.test(t))return null;
+  const num=(t.match(/(?:^|\D)(01[3-9]\d{8})(?!\d)/)||[])[1]||'',amt=+((t.replace(num,' ').match(/(?:^|[^\d])(\d{2,5})(?!\d)/)||[])[1]||0);
+  if(!amt&&!num)return null;
+  const k=/রিচার্জ|ফ্লেক্সি|recharge|flexi/.test(t)?'topup':/টাকা যোগ|যোগ কর|এড কর|অ্যাড কর|ডিপোজিট|add money|deposit/.test(t)?'fund':/পাঠা|ট্রান্সফার|transfer|send/.test(t)?'xf':'';
+  if(!k||(k==='fund'&&!amt))return null;
+  const name={topup:'রিচার্জ',fund:'টাকা যোগ',xf:'ব্যালেন্স ট্রান্সফার'}[k];
+  return{a:`${name} সাজিয়ে রেখেছি${num&&k!=='fund'?`\nনম্বর: ${num}`:''}${amt?`\nপরিমাণ: ${T(amt)}`:''}\nনিচের বাটন চেপে মিলিয়ে নিন, তারপর নিশ্চিত করুন।`,go:[k,k==='fund'?'':num,amt]}}
+function answer(q){if(/(আপনি|তুমি).{0,20}(মানুষ|রোবট|বট|এআই|ai\b)|are you (a )?(human|bot|robot|real|ai)|মানুষ নাকি|বট নাকি/i.test(q))return{a:'আমি মুজাহিদ টেলিকমের অটো সহকারী (AI), মানুষ নই। প্রতিনিধির সাথে কথা বলতে চাইলে নিচের বাটন চাপুন।',ag:1};const w=task(q);if(w)return w;const t=norm(q);let best=null,sc=0;
   for(const x of qa()){const s=hit(t,x.k);if(s>sc){sc=s;best={a:fill(x.a),to:x.to,l:'এখানে যান',ag:x.ag}}}
   for(const x of LIVE){const s=hit(t,x[0]);if(s>sc){sc=s;const r=x[1](t);best={a:r[0],to:r[1],l:r[2]}}}
   if(!best)return null;
@@ -4430,16 +4458,23 @@ function answer(q){const t=norm(q);let best=null,sc=0;
   if(off.length)best.a=`⚠ ${off.join(', ')} এ সেবা সাময়িক বন্ধ আছে।\n`+best.a;
   if(+S.cfg.mt)best.a='⚠ এখন রক্ষণাবেক্ষণের কাজ চলছে, কিছু সেবা বন্ধ থাকতে পারে।\n'+best.a;
   return best}
-const bub=c=>c.me?`<div class="cb me"><p>${esc(c.t)}</p></div>`:`<div class="cb ot"><p>${esc(c.t).replace(/\n/g,'<br>')}</p>${c.to||c.ag?`<div class="bq">${c.to?`<button onclick="go('${esc(c.to)}')">${esc(c.l)} ›</button>`:''}${c.ag?'<button onclick="botAgent()">👤 এজেন্টের সাথে কথা বলুন</button>':''}</div>`:''}</div>`;
-const bChips=()=>`<div class="bchips">${['আমার ব্যালেন্স','অর্ডারের অবস্থা','চলতি অফার'].map(x=>`<button onclick="botSay('${x}')">${x}</button>`).join('')}${qa().map((x,i)=>x.q?`<button onclick="botSay(null,${i})">${esc(x.q)}</button>`:'').join('')}<button onclick="botAgent()">👤 কানেক্ট এজেন্ট</button></div>`;
+const bub=c=>c.me?`<div class="cb me"><p>${esc(c.t)}</p></div>`:`<div class="cb ot"><p>${esc(c.t).replace(/\n/g,'<br>')}</p>${c.go?`<div class="bq"><button onclick="mzDo('${c.go[0]}','${c.go[1]}',${+c.go[2]})">✅ ${{topup:'রিচার্জ',fund:'টাকা যোগ',xf:'ট্রান্সফার'}[c.go[0]]} করুন ›</button></div>`:''}${c.to||c.ag?`<div class="bq">${c.to?`<button onclick="go('${esc(c.to)}')">${esc(c.l)} ›</button>`:''}${c.ag?'<button onclick="botAgent()">👤 এজেন্টের সাথে কথা বলুন</button>':''}</div>`:''}</div>`;
+let bCat=-1;
+const bChips=()=>{const L=qa(),cat=x=>x.c>=0&&x.c<BOTCAT.length?+x.c:BOTCAT.length,names=[...BOTCAT,'অন্যান্য'];
+  const quick=['আমার ব্যালেন্স','অর্ডারের অবস্থা','চলতি অফার'].map(x=>`<button onclick="botSay('${x}')">${x}</button>`).join('');
+  const tabs=names.map((n,k)=>L.some(x=>x.q&&cat(x)===k)?`<button class="${bCat===k?'on':''}" onclick="botCat(${k})">${n}</button>`:'').join('');
+  const list=L.map((x,i)=>x.q&&cat(x)===bCat?`<button onclick="botSay(null,${i})"><span>${esc(x.q)}</span><i>›</i></button>`:'').join('');
+  return `<div class="bchips">${quick}</div><small class="bh">বিষয় বেছে নিন</small><div class="bchips btabs">${tabs}</div>${list?`<div class="blist">${list}</div>`:''}<div class="bchips"><button onclick="botAgent()">👤 কানেক্ট এজেন্ট</button></div>`};
+window.botCat=k=>{bCat=bCat===k?-1:k;const e=document.querySelector('.bot');if(!e)return;e.outerHTML=botHtml();document.querySelector('.bot .blist')?.scrollIntoView({block:'nearest'})};
 const botHtml=()=>+S.cfg.botOff?'<div class="bot"></div>':`<div class="cm bot"><div class="cb ot"><p>${esc(fill(S.cfg.botHi||BOTHI))}</p></div>${cbLog.map(bub).join('')}${bChips()}</div>`;
 const botShow=()=>{const e=document.querySelector('.bot');if(e){e.outerHTML=botHtml();document.querySelector('.bot').lastElementChild?.scrollIntoView({block:'end'})}};
+const logBot=(q,a)=>{const u=me();if(u&&!u.admin)api('/x',{op:'botlog',q,a}).catch(()=>{})};
 const push=(...x)=>{cbLog=[...cbLog,...x].slice(-30);botShow()};
 const staffLive=()=>(S.chat||[]).some(m=>m.u==me().p&&m.f==='a'&&Date.now()-m.d<18e5);
-window.botSay=(text,i)=>{if(i===undefined&&!answer(text))return askAI(text);if(i!==undefined){const x=qa()[i];if(!x)return;return push({me:1,t:x.q},{t:fill(x.a),to:x.to,l:'এখানে যান',ag:x.ag})}const r=answer(text);push({me:1,t:text},{t:r.a,to:r.to,l:r.l,ag:r.ag})};
+window.botSay=(text,i)=>{if(i===undefined&&!answer(text))return askAI(text);if(i!==undefined){const x=qa()[i];if(!x)return;logBot(x.q,fill(x.a));return push({me:1,t:x.q},{t:fill(x.a),to:x.to,l:'এখানে যান',ag:x.ag})}const r=answer(text);logBot(text,r.a);push({me:1,t:text},{t:r.a,to:r.to,l:r.l,ag:r.ag,go:r.go})};
 const cs0=chSend;chSend=function(){const i=document.getElementById('ci'),t=((i&&i.value)||chD||'').trim(),u=me();
   if(u&&!u.admin&&t&&!chIm&&!agent&&!staffLive()&&!+S.cfg.botOff){const r=answer(t);
-    if(r){chD='';if(i)i.value='';return push({me:1,t},{t:r.a,to:r.to,l:r.l,ag:r.ag})}
+    if(r){chD='';if(i)i.value='';logBot(t,r.a);return push({me:1,t},{t:r.a,to:r.to,l:r.l,ag:r.ag,go:r.go})}
     if(i)i.value='';chD='';askAI(t);return}
   return cs0.apply(this,arguments)};
 let aiBusy=false;
@@ -4449,14 +4484,142 @@ const toAgent=t=>{agent=true;push({t:'এই প্রশ্নটি আমা�
 async function askAI(t){if(aiBusy)return toast('একটু অপেক্ষা করুন, উত্তর আসছে');aiBusy=true;const who=me().p,wait={t:'✍️ উত্তর লিখছি…'};push({me:1,t},wait);let a='';
   try{a=(await api('/x',{op:'ai',q:t})).a||''}catch(e){}
   aiBusy=false;if(!me()||me().p!==who)return;cbLog=cbLog.filter(x=>x!==wait);
-  if(a)push({t:'🤖 '+a,ag:1});else toAgent(t)}
+  if(a)push({t:a,ag:1});else toAgent(t)}
 window.botAgent=()=>{if(agent)return toast('আপনার বার্তা লিখুন, এজেন্ট উত্তর দেবেন');agent=true;push({t:'অনুগ্রহ করে অপেক্ষা করুন, আমাদের প্রতিনিধি এখানেই উত্তর দেবেন। আপনার সমস্যাটি লিখুন।'});const i=document.getElementById('ci');if(i){const k=i.value;i.value='আমি একজন এজেন্টের সাথে কথা বলতে চাই';cs0();i.value=k}};
 const cv0=chatView;chatView=function(u){return cv0(u).replace('<div class="chc">',botHtml()+'<div class="chc">')};
-let bu='';const out2=out;out=function(){cbLog=[];agent=false;return out2.apply(this,arguments)};
+let bu='';const out2=out;out=function(){cbLog=[];agent=false;bCat=-1;return out2.apply(this,arguments)};
 document.head.appendChild(elx(`<style>
 .cm.bot{min-height:0!important}.cm:not(.bot){min-height:40px!important}
+.bchips button.on{background:var(--p);color:#fff}.bh{display:block;margin:12px 0 2px;font-weight:700}
+.blist{scroll-margin-bottom:170px;margin-top:8px;border:1.500px solid var(--p);border-radius:14px;overflow:hidden;background:var(--c)}.blist button{display:flex;justify-content:space-between;gap:8px;width:100%;padding:12px 14px;border:0;border-bottom:1px solid rgba(128,128,128,.25);background:none;color:var(--t);font:inherit;font-size:14px;text-align:left;cursor:pointer}.blist button:last-child{border-bottom:0}.blist i{font-style:normal}
 .bot .bq{display:flex;flex-direction:column;gap:6px;margin-top:8px}.bot .bq button{padding:10px;border-radius:12px;border:1px solid var(--p);background:var(--c);color:var(--t);font:inherit;font-weight:700;cursor:pointer}
 .bchips{scroll-margin-bottom:170px;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.bchips button{padding:9px 14px;border-radius:99px;border:1.500px solid var(--p);background:var(--c);color:var(--t);font:inherit;font-size:13.500px;font-weight:600;cursor:pointer}
+</style>`));
+
+// চ্যাটের ফাইল দেখা (গ্রাহক ও অ্যাডমিন দুই জায়গায়)
+const mzCache=new Map(),mzWait=new Set();
+const mzImg=t=>/^image\/(jpeg|png|webp|gif)$/.test(t),mzVid=t=>/^video\/(mp4|webm|ogg|quicktime|3gpp)$/.test(t),mzAud=t=>/^audio\/[\w.+-]+$/.test(t);
+const mzList=m=>{try{return JSON.parse(m.att||'[]').filter(f=>/^[a-z0-9]{8,32}$/.test(f.id)&&/^[\w-]{4,64}$/.test(m.uid))}catch(e){return[]}};
+const mzSize=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024)+' KB';
+const mzMedia=(f,url)=>mzImg(f.t)?`<img src="${url}" alt="ছবি" onclick="mzShow('${url}')">`:mzVid(f.t)?`<video src="${url}" controls playsinline preload="metadata"></video>`:mzAud(f.t)?`<audio src="${url}" controls></audio>`:'';
+const mzFile=(uid,f)=>{const url=mzCache.get(uid+'/'+f.id),show=url&&mzMedia(f,url);
+  return `<div class="mzf" data-f="${f.id}">${show||''}<button onclick="mzOpen('${uid}','${f.id}',1)"><i>${mzImg(f.t)?'🖼':mzVid(f.t)?'🎬':mzAud(f.t)?'🎵':'📄'}</i><span>${esc(f.n)}<small>${mzSize(+f.s||0)}</small></span><b>${url?'⬇':mzImg(f.t)||mzVid(f.t)?'দেখুন':'নামান'}</b></button></div>`};
+chBubble=function(m,adm){const mine=adm?m.f=='a':m.f=='u',L=mzList(m);
+  if(L.length)setTimeout(()=>L.filter(f=>mzImg(f.t)&&+f.s<2e6).forEach(f=>mzOpen(m.uid,f.id,0)),0);
+  const tag=m.bot?(m.f=='u'?'বটকে জিজ্ঞাসা':m.bot==2?'✨ AI-এর উত্তর':'🤖 বটের উত্তর'):'';
+  return `<div class="cb ${mine?'me':'ot'}${m.bot?' mzbot':''}">${tag?`<em class="mztag">${tag}</em>`:''}${m.img&&imgOK(m.img)?`<img src="${m.img}" alt="ছবি" loading="lazy" onclick="chView(${m.id})">`:''}${L.map(f=>mzFile(m.uid,f)).join('')}${m.t?`<p>${esc(m.t)}</p>`:''}<small>${fdt(m.d)}${mine&&m.r&&!m.bot?' · দেখা হয়েছে':''}</small></div>`};
+window.mzShow=url=>mdl(`<img src="${url}" alt="ছবি" style="width:100%;border-radius:12px;margin-top:8px"><a class="bt" style="display:flex;justify-content:center;text-decoration:none;color:#fff;margin-top:10px" href="${url}" download="chat.jpg">⬇ ডাউনলোড</a>`);
+window.mzOpen=async(uid,id,tap)=>{const k=uid+'/'+id,m=(S.chat||[]).find(x=>x.uid===uid&&mzList(x).some(f=>f.id===id));if(!m)return;const f=mzList(m).find(x=>x.id===id);
+  const paint=()=>document.querySelectorAll(`.mzf[data-f="${id}"]`).forEach(e=>e.outerHTML=mzFile(uid,f));
+  const save_=url=>{const a=document.createElement('a');a.href=url;a.download=f.n;document.body.appendChild(a);a.click();a.remove()};
+  if(mzCache.has(k)){if(tap)save_(mzCache.get(k));else paint();return}
+  if(mzWait.has(k))return;mzWait.add(k);if(tap)toast('ফাইল আসছে…');
+  try{const n=Math.ceil(f.s/262144),parts=[];for(let i=0;i<n;i+=3)await Promise.all([i,i+1,i+2].filter(x=>x<n).map(async x=>{const r=await api(me().admin?'/adm-file':'/file-get',{uid,id,i:x});parts[x]=Uint8Array.from(atob(r.data),c=>c.charCodeAt(0))}));
+    // ছবি, ভিডিও, অডিও ছাড়া কিছুই ব্রাউজারে খোলা হয় না (ক্ষতিকর ফাইল ঠেকাতে)
+    const url=URL.createObjectURL(new Blob(parts,{type:mzImg(f.t)||mzVid(f.t)||mzAud(f.t)?f.t:'application/octet-stream'}));mzCache.set(k,url);paint();
+    if(tap&&!mzImg(f.t)&&!mzVid(f.t)&&!mzAud(f.t))save_(url)}
+  catch(e){if(tap)toast(e.message,'err')}finally{mzWait.delete(k)}};
+let mzSw=0;setInterval(()=>{const u=me&&me();if(u&&Date.now()-mzSw>18e5){mzSw=Date.now();api('/x',{op:'sweep'}).catch(()=>{})}},15000);
+document.head.appendChild(elx(`<style>
+.mzf{margin:4px 0;min-width:200px}.mzf img,.mzf video{display:block;width:100%;max-height:260px;object-fit:cover;border-radius:12px;margin-bottom:4px}.mzf audio{width:100%}
+.mzf button{display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;border-radius:12px;border:1px solid rgba(128,128,128,.35);background:var(--c);color:var(--t);font:inherit;text-align:left;cursor:pointer}
+.mzf button i{font-style:normal;font-size:20px}.mzf button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.mzf button small{display:block;opacity:.7}.mzf button b{font-size:12px}
+.mztag{display:block;font-style:normal;font-size:11px;font-weight:700;opacity:.75;margin-bottom:2px}.cb.mzbot{opacity:.93;border-style:dashed}
+</style>`));
+
+// ---- একসাথে কয়েকটা ফাইল পাঠানো ----
+let mzF=[],mzUp=0;
+const mzPrev=()=>{const e=document.getElementById('mzp');if(!e)return;e.innerHTML=mzF.map((f,i)=>`<div class="mzt">${f.url?`<img src="${f.url}" alt="">`:`<i>${f.file.type.startsWith('video/')?'🎬':'📄'}</i>`}<small>${esc(f.file.name)}</small><button aria-label="সরান" onclick="mzDrop(${i})">✕</button></div>`).join('')+(mzF.length?`<div class="mzn">${mzF.length}টি ফাইল বাছা হয়েছে · "পাঠান" চাপুন</div>`:'')};
+window.mzDrop=i=>{if(mzUp)return;mzF.splice(i,1);mzPrev()};
+const mzShrink=file=>new Promise(res=>{if(!/^image\/(jpeg|png|webp)$/.test(file.type))return res(file);const im=new Image(),u=URL.createObjectURL(file);
+  im.onload=()=>{const m=Math.max(im.width,im.height),k=m>1600?1600/m:1,c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+    c.toBlob(b=>res(b&&b.size<file.size?new File([b],file.name.replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'}):file),'image/jpeg',.82)};
+  im.onerror=()=>{URL.revokeObjectURL(u);res(file)};im.src=u});
+window.mzPick=async e=>{const L=[...e.target.files];e.target.value='';if(mzUp)return;
+  for(const x of L){if(mzF.length>=10){toast('একবারে সর্বোচ্চ ১০টি ফাইল','err');break}const f=await mzShrink(x);if(f.size>10*1048576){toast(x.name+' — ১০ MB-এর বেশি, পাঠানো যাবে না','err');continue}if(!f.size)continue;mzF.push({file:f,url:f.type.startsWith('image/')?URL.createObjectURL(f):''})}mzPrev()};
+chComposer=function(){setTimeout(mzPrev,0);return`<div class="chc"><div id="mzp" class="mzp"></div><div id="mzbar" class="mzbar" hidden><i></i><span></span></div><div class="chr"><button class="ib2 mzatt" aria-label="ছবি, ভিডিও বা ফাইল যোগ করুন" onclick="document.getElementById('cf').click()"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.500l-8.600 8.600a5.500 5.500 0 01-7.800-7.800l9-9a3.700 3.700 0 015.200 5.200l-9 9a1.800 1.800 0 01-2.600-2.600l8.300-8.300"/></svg><small>ফাইল</small></button><input id="cf" type="file" multiple hidden onchange="mzPick(event)"><textarea id="ci" rows="1" maxlength="500" placeholder="বার্তা লিখুন…" oninput="chD=this.value;this.style.height='auto';this.style.height=Math.min(this.scrollHeight,110)+'px'">${esc(chD)}</textarea><button class="ib2 snd" aria-label="পাঠান" onclick="chSend()"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M3.400 20.600l17.900-7.700a1 1 0 000-1.800L3.400 3.400a1 1 0 00-1.400 1.200L4.300 11l9.200 1-9.200 1L2 19.400a1 1 0 001.400 1.200z"/></svg><small>পাঠান</small></button></div></div>`};
+const mzB64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+const mzBar=(p,t)=>{const e=document.getElementById('mzbar');if(!e)return;e.hidden=p<0;e.firstChild.style.width=p+'%';e.lastChild.textContent=t||''};
+async function mzSend(){if(mzUp)return;mzUp=1;const i=document.getElementById('ci'),t=((i&&i.value)||chD||'').trim();
+  try{const total=mzF.reduce((s,f)=>s+Math.ceil(f.file.size/262144),0);let n=0;
+    for(const f of mzF){if(f.done)continue;const id=f.id||(f.id=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('')),c=Math.ceil(f.file.size/262144);
+      const put=async k=>{const data=await mzB64(f.file.slice(k*262144,(k+1)*262144));await api('/file-put',{id,i:k,size:f.file.size,name:f.file.name,type:f.file.type,data});mzBar(Math.round(++n/total*100),'পাঠানো হচ্ছে… '+Math.round(n/total*100)+'%')};
+      await put(0);for(let k=1;k<c;k+=3)await Promise.all([k,k+1,k+2].filter(x=>x<c).map(put));f.done=1}
+    await api('/chat',{t,att:JSON.stringify(mzF.map(f=>f.id))});mzF=[];chD='';if(i)i.value='';mzPrev();mzBar(-1);document.activeElement&&document.activeElement.blur();render();toast('✓ পাঠানো হয়েছে','ok')}
+  catch(e){mzBar(-1);toast(e.message||'পাঠানো যায়নি, আবার চেষ্টা করুন','err')}mzUp=0}
+const mzCs=chSend;chSend=function(){if(mzF.length)return mzSend();return mzCs.apply(this,arguments)};
+
+// ---- বলা মাত্র কাজ সাজিয়ে দেওয়া (গ্রাহক নিজে পিন দিয়ে নিশ্চিত করেন) ----
+window.mzDo=(k,num,amt)=>{if(k==='topup'){tn=num||'';opm=0;tt='Amount';rc=amt||'';go('topup')}else if(k==='fund'){fa=amt?String(amt):'';fs=1;go('fund')}else{mzTo=num||'';mzAmt=amt?String(amt):'';mzWho='';go('xf');if(num)mzFind(num)}};
+
+// ---- ব্যালেন্স ট্রান্সফার পাতা ----
+let mzTo='',mzAmt='',mzWho='';
+const mzHist=u=>S.tx.filter(t=>t.p==u.p&&(t.t==='ব্যালেন্স ট্রান্সফার'||t.t==='ব্যালেন্স প্রাপ্তি')).sort((a,b)=>b.d-a.d).slice(0,8);
+window.mzFind=async n=>{mzWho='';const put=x=>{const e=document.getElementById('mzwho');if(e)e.textContent=x};if(!/^01[3-9]\d{8}$/.test(n))return put('');if(n===me().p){put('⚠ নিজের নম্বরে পাঠানো যাবে না');return}put('যাচাই হচ্ছে…');
+  try{const r=await api('/x',{op:'who',to:n});if(mzTo!==n)return;mzWho=r.name;put(r.name?'✅ প্রাপক: '+r.name:'⚠ এই নম্বরে কোনো অ্যাকাউন্ট পাওয়া যায়নি')}catch(e){put('')}};
+window.mzXfIn=(k,v)=>{v=v.replace(/\D/g,'');if(k==='to'){const old=mzTo;mzTo=v.slice(0,11);if(mzTo!==old)mzFind(mzTo);return mzTo}mzAmt=v.slice(0,6);document.querySelectorAll('.mzq button').forEach(b=>b.classList.toggle('on',b.dataset.v===mzAmt));return mzAmt};
+window.mzXf=u=>{const H=mzHist(u),recent=[...new Set(H.filter(t=>t.a<0&&t.n).map(t=>t.n))].slice(0,4);if(mzTo&&!mzWho)setTimeout(()=>mzFind(mzTo),0);
+  return sub('ব্যালেন্স ট্রান্সফার','home')+`<div class="w mzx"><div class="mzbal"><small>বর্তমান ব্যালেন্স</small><b>${T(u.bal)}</b><span>🔒 পিন সুরক্ষিত ট্রান্সফার</span></div>
+<div class="cd"><label class="lb" for="tn">প্রাপকের নম্বর</label><input id="tn" inputmode="numeric" maxlength="11" placeholder="01XXXXXXXXX" value="${esc(mzTo)}" oninput="this.value=mzXfIn('to',this.value)"><div id="mzwho" class="mzwho">${mzWho?'✅ প্রাপক: '+esc(mzWho):''}</div>
+${recent.length?`<div class="mzr">${recent.map(n=>`<button onclick="mzTo='${esc(n)}';mzWho='';render()">👤 ${esc(n)}</button>`).join('')}</div>`:''}
+<label class="lb" for="ta">টাকার পরিমাণ</label><div class="amt"><span>৳</span><input id="ta" inputmode="numeric" placeholder="0" value="${esc(mzAmt)}" oninput="this.value=mzXfIn('a',this.value)"></div>
+<div class="mzq">${[50,100,200,500,1000,2000].map(v=>`<button data-v="${v}" class="${+mzAmt===v?'on':''}" onclick="mzAmt='${v}';document.getElementById('ta').value=${v};mzXfIn('a','${v}')">${T(v)}</button>`).join('')}</div>
+<small class="mznote">সর্বনিম্ন ৳১০। পাঠানোর আগে নম্বর ও নাম মিলিয়ে নিন।</small><button class="bt" style="width:100%" onclick="xfer()">পরবর্তী ধাপ ›</button></div>
+<h2>সাম্প্রতিক ট্রান্সফার</h2><div class="cd">${H.length?H.map(t=>`<div class="row"><div>${t.a<0?'📤 পাঠানো':'📥 পাওয়া'} · ${esc(t.n||'')}<small>${fdt(t.d)}</small></div><b style="color:${t.a<0?'#e5484d':'#17a34a'}">${t.a<0?'−':'+'}${T(Math.abs(t.a))}</b></div>`).join(''):'<small>এখনো কোনো ট্রান্সফার নেই</small>'}</div></div>`};
+xfer=()=>{const n=$('#tn').value.trim(),a=+$('#ta').value,u=me();if(!/^01[3-9]\d{8}$/.test(n)||n===u.p)return toast('প্রাপকের নম্বর সঠিক নয়');if(a<10||a>u.bal)return toast('পরিমাণ ঠিক নেই বা ব্যালেন্স কম');const who=mzWho;
+  ask(`${who?esc(who)+'<br>':''}${n} নম্বরে ${T(a)} পাঠান`,()=>act('/xfer',{to:n,amount:a},'ট্রান্সফার সফল ✓',()=>{mzTo='';mzAmt='';mzWho='';document.activeElement&&document.activeElement.blur();render();mdl(`<div class="mzok"><i>✓</i><b>${T(a)}</b><p>${who?esc(who)+' · ':''}${esc(n)} নম্বরে পাঠানো হয়েছে</p><small>${fdt(Date.now())}</small></div>`)}))};
+
+// ---- টেনে সরানো "লাইভ" বাটন ----
+const mzFab=elx(`<button id="mzfab" aria-label="লাইভ চ্যাট" style="display:none"><i>💬</i><b>লাইভ</b><em></em></button>`);document.body.appendChild(mzFab);
+const mzPlace=(x,y)=>{const W=innerWidth-mzFab.offsetWidth-8,H=innerHeight-mzFab.offsetHeight-8;mzFab.style.left=Math.max(8,Math.min(W,x))+'px';mzFab.style.top=Math.max(8,Math.min(H,y))+'px'};
+const mzPos=()=>{let p;try{p=JSON.parse(localStorage.getItem('mz_fab'))}catch(e){}mzPlace(p?p[0]*innerWidth:innerWidth,p?p[1]*innerHeight:innerHeight-200)};
+let mzD=null;
+mzFab.addEventListener('pointerdown',e=>{const r=mzFab.getBoundingClientRect();mzD={x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,m:0};mzFab.setPointerCapture(e.pointerId)});
+mzFab.addEventListener('pointermove',e=>{if(!mzD)return;if(Math.hypot(e.clientX-mzD.x,e.clientY-mzD.y)>8)mzD.m=1;if(mzD.m)mzPlace(e.clientX-mzD.dx,e.clientY-mzD.dy)});
+mzFab.addEventListener('pointerup',()=>{if(!mzD)return;const m=mzD.m;mzD=null;if(!m)return go('chat');const r=mzFab.getBoundingClientRect();try{localStorage.setItem('mz_fab',JSON.stringify([r.left/innerWidth,r.top/innerHeight]))}catch(e){}});
+mzFab.addEventListener('pointercancel',()=>mzD=null);
+mzFab.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go('chat')}});
+setInterval(()=>{const u=me&&me(),show=!!(u&&!u.admin&&!u.blk&&tab!=='chat'&&document.querySelector('.gh,.hd,.p2h'));if(show&&mzFab.style.display==='none'){mzFab.style.display='';mzPos()}else if(!show)mzFab.style.display='none';if(show){const n=chUnreadU(u),e=mzFab.querySelector('em');e.textContent=n||'';e.style.display=n?'':'none'}},400);
+addEventListener('resize',()=>{if(mzFab.style.display!=='none')mzPos()});
+
+// ---- লাইভ চ্যাটের নতুন সাজ ----
+const mzCv=chatView;chatView=function(u){return mzCv(u).replace(/<div class="chn">[\s\S]*?<\/div>/,()=>`<div class="mzh"><div class="mzav">${logo(46)}<i></i></div><div><b>মুজাহিদ টেলিকম লাইভ সাপোর্ট</b><small>● অনলাইন · সার্বক্ষণিক সেবায়</small></div><span class="mzlive"><i></i>লাইভ</span></div>
+<small class="mzpriv">ছবি, ভিডিও বা ফাইল পাঠাতে <b>ফাইল</b> বাটন চাপুন (একবারে ১০টি)। চ্যাট ৭ দিন পর মুছে যায়।</small>`)};
+document.head.appendChild(elx(`<style>
+.mzh{display:flex;align-items:center;gap:12px;padding:14px;border-radius:20px;background:linear-gradient(135deg,var(--p),#6a5cf6);color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.2)}.mzh b{font-size:17px;display:block}.mzh small{opacity:.95}.mzh a{margin-left:auto;width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:#fff;text-decoration:none;font-size:20px}
+.mzav{position:relative;display:flex}.mzav img{border:2px solid #fff}.mzav i{position:absolute;right:0;bottom:1px;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid #fff}
+.mzg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 4px}.mzg button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;border-radius:16px;border:1px solid var(--b);background:var(--c);color:var(--t);font:inherit;font-size:12px;font-weight:700;cursor:pointer}.mzg i{font-style:normal;font-size:22px}
+.chr .ib2.mzatt,.chr .ib2.snd{flex:none;width:58px;height:58px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:19px;color:#fff;border:2px solid rgba(255,255,255,.85)}.chr .ib2 small{font-size:10px;font-weight:700;line-height:1}
+.chr .ib2.mzatt{background:linear-gradient(135deg,#ff9f0a,#ff375f);box-shadow:0 6px 16px rgba(255,80,60,.5);animation:mzat 2s infinite}
+.chr .ib2.snd{background:linear-gradient(135deg,#22c55e,#0d9488);box-shadow:0 6px 16px rgba(16,185,129,.55)}.chr .ib2:active{transform:scale(.92)}
+.mzp:not(:empty)~.chr .ib2.snd{animation:mzsn 1.2s infinite}
+@keyframes mzat{0%{box-shadow:0 0 0 0 rgba(255,90,60,.7)}70%{box-shadow:0 0 0 11px rgba(255,90,60,0)}100%{box-shadow:0 0 0 0 rgba(255,90,60,0)}}
+@keyframes mzsn{0%{box-shadow:0 0 0 0 rgba(34,197,94,.8)}70%{box-shadow:0 0 0 12px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.mzh b{line-height:1.3}.mzlive{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;background:#fff;color:#e11d48;font-weight:800;font-size:13px}.mzlive i{width:9px;height:9px;border-radius:50%;background:#e11d48;animation:mzlv 1.2s infinite}@keyframes mzlv{50%{opacity:.25}}
+.mzpriv{display:block;text-align:center;opacity:.75;margin:4px 0 8px}
+.chw .cb{border-radius:18px;box-shadow:0 3px 10px rgba(0,0,0,.10)}.chw .cb.me{border-bottom-right-radius:5px}.chw .cb.ot{border-bottom-left-radius:5px}
+.chw .bot .cb.ot p{text-align:left}
+.mzp{display:flex;flex-wrap:wrap;gap:8px;align-items:center;max-height:190px;overflow-y:auto}.mzt{position:relative;flex:none;width:66px;text-align:center;margin-bottom:6px}.mzt img,.mzt>i{display:grid;place-items:center;width:66px;height:66px;border-radius:12px;object-fit:cover;background:var(--c);border:1px solid var(--b);font-style:normal;font-size:26px}.mzt small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:10px}.mzt button{position:absolute;top:2px;right:2px;width:22px;height:22px;padding:0;border:0;border-radius:50%;background:#e5484d;color:#fff;cursor:pointer}.mzn{width:100%;font-size:12px;font-weight:700;margin-bottom:6px}
+.mzbar{position:relative;height:20px;border-radius:99px;background:var(--c);border:1px solid var(--b);overflow:hidden;margin-bottom:6px}.mzbar[hidden]{display:none}.mzbar i{position:absolute;left:0;top:0;bottom:0;background:#22c55e;opacity:.55;transition:width .2s}.mzbar span{position:relative;display:block;text-align:center;font-size:12px;line-height:18px}
+#mzfab{position:fixed;z-index:40;width:64px;height:64px;padding:0;border-radius:50%;border:3px solid #fff;background:linear-gradient(135deg,#ff2d6f,#ff7a18);color:#fff;font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;cursor:grab;touch-action:none;user-select:none;box-shadow:0 8px 22px rgba(255,45,111,.5);animation:mzpulse 1.8s infinite}
+#mzfab i{font-style:normal;font-size:22px;pointer-events:none}#mzfab b{font-size:12px;pointer-events:none}#mzfab em{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:99px;background:#16a34a;border:2px solid #fff;font-style:normal;font-size:12px;line-height:18px}
+@keyframes mzpulse{0%{box-shadow:0 8px 22px rgba(255,45,111,.5),0 0 0 0 rgba(255,45,111,.6)}70%{box-shadow:0 8px 22px rgba(255,45,111,.5),0 0 0 16px rgba(255,45,111,0)}100%{box-shadow:0 8px 22px rgba(255,45,111,.5),0 0 0 0 rgba(255,45,111,0)}}
+.mzbal{padding:18px;border-radius:22px;color:#fff;background:linear-gradient(135deg,var(--p),#6a5cf6);box-shadow:0 10px 26px rgba(0,0,0,.22);margin-top:12px}.mzbal b{display:block;font-size:32px}.mzbal span{font-size:12px;background:rgba(255,255,255,.2);padding:4px 10px;border-radius:99px}
+.mzx .lb{display:block;font-weight:700;margin-top:8px}.mzwho{min-height:20px;font-weight:700;font-size:13px}.mzr{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}.mzr button{padding:7px 10px;border-radius:99px;border:1px solid var(--b);background:var(--c);color:var(--t);font:inherit;font-size:12px}
+.mzq{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.mzq button{padding:11px;border-radius:14px;border:1.500px solid var(--p);background:var(--c);color:var(--t);font:inherit;font-weight:700;cursor:pointer}.mzq button.on{background:var(--p);color:#fff}.mznote{display:block;margin:6px 0 10px;opacity:.75}
+.mzok{text-align:center;padding:8px}.mzok i{display:grid;place-items:center;margin:0 auto 8px;width:76px;height:76px;border-radius:50%;background:#16a34a;color:#fff;font-style:normal;font-size:44px}.mzok b{font-size:28px}
+/* লোগোতে একটার পর একটা ঝলক */
+.ql>i{position:relative;overflow:hidden}.ql>i:after{content:"";position:absolute;top:0;bottom:0;left:-80%;width:55%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);animation:mzs 4.8s infinite;pointer-events:none}
+.ql:nth-child(2)>i:after{animation-delay:.3s}.ql:nth-child(3)>i:after{animation-delay:.6s}.ql:nth-child(4)>i:after{animation-delay:.9s}.ql:nth-child(5)>i:after{animation-delay:1.2s}.ql:nth-child(6)>i:after{animation-delay:1.5s}.ql:nth-child(7)>i:after{animation-delay:1.8s}.ql:nth-child(8)>i:after{animation-delay:2.1s}
+@keyframes mzs{0%{left:-80%}18%,100%{left:140%}}
+img[alt="MUZAHID TELECOM"],img[alt="GP"],img[alt="Robi"],img[alt="Airtel"],img[alt="Banglalink"],img[alt="Teletalk"],img[alt="Skitto"],.mzg i{animation:mzg 3.6s infinite}
+.hs>span:nth-child(2) img,.mzg button:nth-child(2) i{animation-delay:.4s}.hs>span:nth-child(3) img,.mzg button:nth-child(3) i{animation-delay:.8s}.hs>span:nth-child(4) img,.mzg button:nth-child(4) i{animation-delay:1.2s}.hs>span:nth-child(5) img{animation-delay:1.6s}
+.him{animation:mzim 4.2s infinite}
+.sv:nth-child(2) .him{animation-delay:0.3s}.sv:nth-child(3) .him{animation-delay:0.6s}.sv:nth-child(4) .him{animation-delay:0.9s}.sv:nth-child(5) .him{animation-delay:1.2s}.sv:nth-child(6) .him{animation-delay:1.5s}.sv:nth-child(7) .him{animation-delay:1.8s}.sv:nth-child(8) .him{animation-delay:2.1s}.sv:nth-child(9) .him{animation-delay:2.4s}.sv:nth-child(10) .him{animation-delay:2.7s}.sv:nth-child(11) .him{animation-delay:3.0s}.sv:nth-child(12) .him{animation-delay:3.3s}
+@keyframes mzim{0%,20%,100%{filter:drop-shadow(0 3px 6px rgba(0,0,0,.4))}10%{filter:brightness(1.4) drop-shadow(0 0 9px rgba(255,215,80,.95))}}
+.cm:not(.bot) .chempty{display:none}
+@keyframes mzg{0%,22%,100%{filter:brightness(1)}11%{filter:brightness(1.45) drop-shadow(0 0 7px rgba(255,215,80,.95))}}
+@media(prefers-reduced-motion:reduce){#mzfab,.chr .ib2,.ql>i:after,.him,img,.mzg i{animation:none!important}}
 </style>`));
 </script>
 <style id="v29">
