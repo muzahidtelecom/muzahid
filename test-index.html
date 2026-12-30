@@ -4621,6 +4621,13 @@ img[alt="MUZAHID TELECOM"],img[alt="GP"],img[alt="Robi"],img[alt="Airtel"],img[a
 @keyframes mzg{0%,22%,100%{filter:brightness(1)}11%{filter:brightness(1.45) drop-shadow(0 0 7px rgba(255,215,80,.95))}}
 @media(prefers-reduced-motion:reduce){#mzfab,.chr .ib2,.ql>i:after,.him,img,.mzg i{animation:none!important}}
 </style>`));
+
+// নোটিফিকেশনে চাপ দিলে নির্দিষ্ট পাতা
+let mzGoTo=(new URLSearchParams(location.search).get('go')||'').replace(/[^a-z]/g,'');
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const g=e.data&&e.data.mzGo;if(typeof g==='string'&&/^[a-z]{2,8}$/.test(g))mzGoTo=g});
+setInterval(()=>{const u=me&&me();if(!mzGoTo||!u||u.admin)return;const g=mzGoTo;mzGoTo='';if(['offers','topup','fund','rew','chat'].includes(g))go(g)},600);
+const mzBanner=()=>{const top=(S.push||[])[0],h=document.querySelector('#modal.on .ah');if(!top||!/^[a-z0-9]{8,32}$/.test(top.i||'')||!h||document.getElementById('mzpb')||!h.textContent.includes(top.t))return;h.insertAdjacentHTML('afterend',`<img id="mzpb" src="https://muzahid-pay.ataul205025.workers.dev/pimg?id=${top.i}" alt="" style="width:100%;border-radius:12px;margin-top:8px">`)};
+setInterval(mzBanner,700);
 </script>
 <style id="v29">
 .bn>div{min-height:108px!important;padding-top:12px!important;padding-bottom:12px!important}
