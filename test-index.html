@@ -4324,7 +4324,7 @@ const qib=()=>{const l=loc(),a=21.4225*R2,b=(39.8262-l[2])*R2,p=l[1]*R2;return(M
 const DUA=[['খাওয়ার আগে','بِسْمِ اللَّهِ','আল্লাহর নামে শুরু করছি।'],['খাওয়ার পরে','الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ','সব প্রশংসা আল্লাহর, যিনি আমাদের খাওয়ালেন, পান করালেন এবং মুসলিম বানালেন।'],['ঘুমানোর আগে','اللَّهُمَّ بِاسْمِكَ أَمُوتُ وَأَحْيَا','হে আল্লাহ, আপনার নামেই আমি মরি ও বাঁচি।'],['ঘুম থেকে উঠে','الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ','সব প্রশংসা আল্লাহর, যিনি মৃত্যুর (ঘুমের) পর আমাদের জীবিত করলেন; তাঁর কাছেই ফিরে যেতে হবে।'],['বাবা-মায়ের জন্য','رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا','হে আমার রব, তাঁদের প্রতি দয়া করুন, যেমন তাঁরা শৈশবে আমাকে লালন করেছেন।'],['জ্ঞান বৃদ্ধির জন্য','رَبِّ زِدْنِي عِلْمًا','হে আমার রব, আমার জ্ঞান বাড়িয়ে দিন।'],['দুনিয়া ও আখিরাতের কল্যাণ','رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ','হে আমাদের রব, দুনিয়া ও আখিরাতে কল্যাণ দিন এবং আগুনের শাস্তি থেকে রক্ষা করুন।'],['মসজিদে প্রবেশ','اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ','হে আল্লাহ, আমার জন্য আপনার রহমতের দরজা খুলে দিন।'],['মসজিদ থেকে বের হতে','اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ','হে আল্লাহ, আমি আপনার অনুগ্রহ চাই।']];
 const SUR=[['১. আল-ফাতিহা',1],['১৮. আল-কাহফ',18],['৩৬. ইয়াসিন',36],['৫৫. আর-রাহমান',55],['৫৬. আল-ওয়াকিয়া',56],['৬৭. আল-মুলক',67],['১১২. আল-ইখলাস',112],['১১৩. আল-ফালাক',113],['১১৪. আন-নাস',114]];
 let dvw='',hdg=null;
-const ori=e=>{const h=e.webkitCompassHeading!==undefined?e.webkitCompassHeading:(e.absolute&&e.alpha!==null?360-e.alpha:null);if(h===null)return;hdg=h;const n=document.getElementById('qn');if(n)n.style.transform=`rotate(${qib()-h}deg)`;const s=document.getElementById('qs');if(s){const df=Math.abs(((qib()-h+540)%360)-180);s.textContent=df<6?'✅ আপনি এখন কিবলামুখী':'তীর ওপরের দিকে আসা পর্যন্ত ঘুরুন'}};
+const ori=e=>{const raw=e.webkitCompassHeading!==undefined?e.webkitCompassHeading:(e.absolute&&e.alpha!==null?360-e.alpha:null);if(raw===null)return;const h=(raw+((screen.orientation&&screen.orientation.angle)||0)+360)%360;hdg=h;const n=document.getElementById('qn');if(n)n.style.transform=`rotate(${qib()-h}deg)`;const s=document.getElementById('qs');if(s){const df=Math.abs(((qib()-h+540)%360)-180);s.textContent=df<6?'✅ আপনি এখন কিবলামুখী':'তীর ওপরের দিকে আসা পর্যন্ত ঘুরুন'}};
 const stopOri=()=>{removeEventListener('deviceorientationabsolute',ori);removeEventListener('deviceorientation',ori)};
 const svgI=(p,s=24,w=1.8)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const ICO={mos:'<path d="M4 21v-8h16v8M2 21h20M6 13c0-4 4-5 6-8 2 3 6 4 6 8M12 5V2M10 21v-3a2 2 0 014 0v3"/>',com:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',book:'<path d="M12 6c-2-2-6-2-9-1v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/>',dua:'<path d="M11 21v-9L9 4.5a1.3 1.3 0 00-2.5.5l.5 7-3 4 3 5M13 21v-9l2-7.5a1.3 1.3 0 012.5.5l-.5 7 3 4-3 5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.500 1.500m11 11L19 19M19 5l-1.500 1.500m-11 11L5 19"/>',rise:'<path d="M17 18a5 5 0 00-10 0M12 3v6m-3-3l3-3 3 3M2 18h2m16 0h2M5 11l1.500 1.500M19 11l-1.500 1.500M2 22h20"/>',set:'<path d="M17 18a5 5 0 00-10 0M12 3v6m-3-3l3 3 3-3M2 18h2m16 0h2M5 11l1.500 1.500M19 11l-1.500 1.500M2 22h20"/>',moon:'<path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/>'};
@@ -4350,8 +4350,23 @@ window.discGo=v=>{dvw=v;discDraw()};
 window.discBack=()=>{stopOri();if(dvw){dvw='';discDraw()}else document.getElementById('disc')?.remove()};
 window.discGps=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{try{localStorage.setItem('mz_loc',JSON.stringify(['আমার অবস্থান',p.coords.latitude,p.coords.longitude]))}catch(e){}discDraw()},()=>{toast('লোকেশন পাওয়া যায়নি। অনুমতি দিন','err');discDraw()},{timeout:10000}):toast('এই ফোনে লোকেশন নেই','err');
 window.discLoc=i=>{if(i==='gps')return discGps();if(+i<0)return;try{localStorage.setItem('mz_loc',JSON.stringify(DPL[+i]))}catch(e){}discDraw()};
-window.discMosque=()=>window.open('https://www.google.com/maps/search/'+encodeURIComponent('মসজিদ')+(loc()[0]==='আমার অবস্থান'?'/@'+loc()[1]+','+loc()[2]+',15z':''),'_blank','noopener');
-window.qibOn=async()=>{try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')return toast('অনুমতি দেওয়া হয়নি','err')}catch(e){}stopOri();addEventListener('deviceorientationabsolute',ori);addEventListener('deviceorientation',ori);setTimeout(()=>{if(hdg===null)toast('এই ডিভাইসে কম্পাস সেন্সর পাওয়া যায়নি')},2500)};
+const sunAz=()=>{const l=loc(),d=Date.now()/864e5-10957.5,g=(357.529+.98560028*d)*R2,q=280.459+.98564736*d,L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*R2,e=(23.439-36e-8*d)*R2,ra=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L)),dec=Math.asin(Math.sin(e)*Math.sin(L)),H=(280.46061837+360.98564736629*d+l[2])*R2-ra,p=l[1]*R2;
+  return{alt:Math.asin(Math.sin(p)*Math.sin(dec)+Math.cos(p)*Math.cos(dec)*Math.cos(H))/R2,az:(Math.atan2(-Math.sin(H)*Math.cos(dec),Math.cos(p)*Math.sin(dec)-Math.sin(p)*Math.cos(dec)*Math.cos(H))/R2+360)%360}};
+const sunTip=()=>{const s=sunAz();if(s.alt<3)return'এখন সূর্য দেখা যাচ্ছে না। দিনের বেলা সূর্য ধরে কিবলা মেলাতে পারবেন, অথবা উত্তর দিক ধরে মিলিয়ে নিন।';const t=Math.round(((qib()-s.az+540)%360)-180);return'☀️ সূর্যের দিকে মুখ করে দাঁড়ান, তারপর '+bnN(Math.abs(t))+'° '+(t<0?'বাম':'ডান')+' দিকে ঘুরুন। সেটাই কিবলা।'};
+window.qibOn=async()=>{try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')return toast('অনুমতি দেওয়া হয়নি','err')}catch(e){}hdg=null;stopOri();addEventListener('deviceorientationabsolute',ori);addEventListener('deviceorientation',ori);setTimeout(()=>{const e=document.getElementById('qs');if(hdg===null&&e)e.textContent='এই ডিভাইসে কম্পাস সেন্সর নেই, তাই তীর ঘুরবে না। নিচের সূর্যের নিয়মে মিলিয়ে নিন।'},2500)};
+setInterval(()=>{const e=document.getElementById('qs');if(!e){return}if(!document.getElementById('qsun'))e.insertAdjacentHTML('afterend','<p id="qsun" style="font-weight:700"></p>');document.getElementById('qsun').textContent=sunTip();if(!e.dataset.on){e.dataset.on=1;if(!(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission))qibOn()}},1500);
+// কাছের মসজিদ: অবস্থান থেকে OpenStreetMap-এর তথ্য
+window.discMosque=()=>{const box=h=>{let m=document.getElementById('mzmos');if(!m){m=document.createElement('div');m.id='mzmos';m.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end';m.onclick=e=>{if(e.target===m)m.remove()};document.body.appendChild(m)}m.innerHTML=`<div style="background:var(--c);color:var(--t);width:100%;max-height:80vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px"><b style="font-size:18px">🕌 কাছের মসজিদ</b>${h}<button class="bt o" style="width:100%;margin-top:10px" onclick="document.getElementById('mzmos').remove()">বন্ধ করুন</button></div>`};
+  const gmap=(a,b)=>`<a class="bt" style="display:block;text-align:center;text-decoration:none;margin-top:10px" target="_blank" rel="noopener" href="https://www.google.com/maps/search/${encodeURIComponent('মসজিদ')}${a!==undefined?'/@'+a+','+b+',16z':''}">Google Maps-এ দেখুন</a>`;
+  box('<p>আপনার অবস্থান খোঁজা হচ্ছে…</p>');
+  if(!navigator.geolocation)return box('<p>অবস্থান পাওয়া যায় না।</p>'+gmap());
+  navigator.geolocation.getCurrentPosition(async p=>{const a=p.coords.latitude,b=p.coords.longitude;box('<p>মসজিদ খোঁজা হচ্ছে…</p>'+gmap(a,b));
+    try{const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:new URLSearchParams({data:`[out:json][timeout:15];nwr["amenity"="place_of_worship"]["religion"="muslim"](around:3000,${a},${b});out center 60;`})});if(!r.ok)throw 0;
+      const dist=(x,y)=>Math.hypot((x-a)*111000,(y-b)*111000*Math.cos(a*R2));
+      const L=(await r.json()).elements.map(e=>{const x=e.lat??e.center?.lat,y=e.lon??e.center?.lon,t=e.tags||{};return{x,y,n:t['name:bn']||t.name||'মসজিদ',m:dist(x,y)}}).filter(e=>e.x).sort((u,v)=>u.m-v.m).slice(0,10);
+      box((L.length?L.map(e=>`<a class="row" style="color:inherit;text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${+e.x},${+e.y}"><div>${esc(e.n)}<small>${e.m<1000?bnN(Math.round(e.m))+' মিটার':bnN((e.m/1000).toFixed(1))+' কিমি'} দূরে</small></div><b>পথ ›</b></a>`).join(''):'<p>ম্যাপের তথ্যভাণ্ডারে কাছে কোনো মসজিদ পাওয়া যায়নি। Google Maps-এ দেখুন।</p>')+gmap(a,b));
+    }catch(e){box('<p>তালিকা আনা যায়নি। Google Maps-এ দেখুন।</p>'+gmap(a,b))}
+  },()=>box('<p>অবস্থানের অনুমতি দিন, অথবা Google Maps-এ দেখুন।</p>'+gmap()),{enableHighAccuracy:true,timeout:12000,maximumAge:6e4})};
 function discCard(){const a=document.getElementById('app'),g=a&&a.querySelector('.sg');if(!g||!me())return;const n=nextW(),txt=`${n.n} ${hm(n.at)}`;let c=a.querySelector('[data-x="dsc"]');
   if(!c){const h=g.previousElementSibling||g;h.insertAdjacentHTML('beforebegin',`<div data-x="dsc" class="dcard" role="button" tabindex="0" onclick="discOpen()"><div class="t"><small>পরবর্তী ওয়াক্ত</small><b></b><em></em></div><span class="go">ডিসকভার ›</span>${SKY}</div>`);c=a.querySelector('[data-x="dsc"]')}
   const b=c.querySelector('b'),e=c.querySelector('em'),s=Math.floor(n.left/1000),lt=bnN(`বাকি ${Math.floor(s/3600)} ঘণ্টা ${Math.floor(s%3600/60)} মিনিট`);if(b.textContent!==txt)b.textContent=txt;if(e.textContent!==lt)e.textContent=lt}
@@ -4593,7 +4608,7 @@ xfer=()=>{const n=$('#tn').value.trim(),a=+$('#ta').value,u=me();if(!/^01[3-9]\d
 
 // ---- টেনে সরানো "লাইভ" বাটন ----
 const mzFab=elx(`<button id="mzfab" aria-label="লাইভ চ্যাট" style="display:none"><i>💬</i><b>লাইভ</b><em></em></button>`);document.body.appendChild(mzFab);
-const mzPlace=(x,y)=>{const W=innerWidth-mzFab.offsetWidth-8,H=innerHeight-mzFab.offsetHeight-8;mzFab.style.left=Math.max(8,Math.min(W,x))+'px';mzFab.style.top=Math.max(8,Math.min(H,y))+'px'};
+const mzPlace=(x,y)=>{const W=innerWidth-(mzFab.offsetWidth||52)-8,H=innerHeight-(mzFab.offsetHeight||52)-8;mzFab.style.left=Math.max(8,Math.min(W,x))+'px';mzFab.style.top=Math.max(8,Math.min(H,y))+'px'};
 const mzPos=()=>{let p;try{p=JSON.parse(localStorage.getItem('mz_fab'))}catch(e){}mzPlace(p?p[0]*innerWidth:innerWidth,p?p[1]*innerHeight:innerHeight-200)};
 let mzD=null;
 mzFab.addEventListener('pointerdown',e=>{const r=mzFab.getBoundingClientRect();mzD={x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,m:0};mzFab.setPointerCapture(e.pointerId)});
@@ -4650,6 +4665,38 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 setInterval(()=>{const u=me&&me();if(!mzGoTo||!u||u.admin)return;const g=mzGoTo;mzGoTo='';if(['offers','topup','fund','rew','chat'].includes(g))go(g)},600);
 const mzBanner=()=>{const top=(S.push||[])[0],h=document.querySelector('#modal.on .ah');if(!top||!/^[a-z0-9]{8,32}$/.test(top.i||'')||!h||document.getElementById('mzpb')||!h.textContent.includes(top.t))return;h.insertAdjacentHTML('afterend',`<img id="mzpb" src="https://muzahid-pay.ataul205025.workers.dev/pimg?id=${top.i}" alt="" style="width:100%;border-radius:12px;margin-top:8px">`)};
 setInterval(mzBanner,700);
+
+// ---- নতুন ফোনে জিমেইল কোড (মালিক চালু করলে) ----
+let s2D=localStorage.getItem('mz_cdv');if(!s2D){s2D=crypto.randomUUID();try{localStorage.setItem('mz_cdv',s2D)}catch(e){}}
+const s2K=()=>'mz_cdk_'+(auth.currentUser?.uid||'');
+const s2Api=api;api=(p,b)=>s2Api(p,{...b,dev:s2D,dk:localStorage.getItem(s2K())||undefined});
+let s2For='';
+const s2Close=()=>document.getElementById('s2v')?.remove();
+const s2Box=(msg,code)=>{s2Close();document.body.appendChild(elx(`<div id="s2v" style="position:fixed;inset:0;z-index:100000;background:#0b1220;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center"><b style="font-size:20px">🔐 নতুন ফোন যাচাই</b><p style="max-width:340px;line-height:1.7">${esc(msg)}</p>${code?'<input id="s2c" inputmode="numeric" maxlength="6" placeholder="৬ সংখ্যার কোড" style="max-width:260px;text-align:center"><button class="bt" style="width:260px" onclick="s2Ver()">যাচাই করুন</button><button class="bt o" style="width:260px;color:#fff" onclick="s2Chk()">আবার কোড পাঠান</button>':''}<button class="bt o" style="width:260px;color:#fff" onclick="s2Out()">লগআউট</button></div>`))};
+const s2Save=r=>{if(r.dk)try{localStorage.setItem(s2K(),r.dk)}catch(e){}};
+window.s2Chk=async()=>{try{const r=await api('/x',{op:'cdev-check'});s2Save(r);if(!r.on||r.trusted)return s2Close();if(r.nomail)return s2Box('এই অ্যাকাউন্টে জিমেইল যোগ করা নেই। আগের ফোন থেকে ঢুকুন, অথবা হেল্পলাইনে যোগাযোগ করুন: '+(S.cfg.help||''));s2Box(r.hint+' ঠিকানায় একটি কোড পাঠানো হয়েছে।',1)}catch(e){if(/not found|ভুল অনুরোধ/.test(e.message))return;s2Box(e.message,1)}};
+window.s2Ver=async()=>{try{const r=await api('/x',{op:'cdev-verify',code:$('#s2c').value.trim()});s2Save(r);s2Close();toast('✓ ফোন যাচাই হয়েছে','ok')}catch(e){toast(e.message,'err')}};
+window.s2Out=()=>{s2Close();s2For='';out()};
+setInterval(()=>{const u=auth.currentUser,m=me&&me();if(!u){s2For='';s2Close();return}if(!m||m.admin||!+S.cfg.custOtp)return;if(s2For!==u.uid){s2For=u.uid;s2Chk()}},1500);
+
+// ---- অ্যাকাউন্ট মোছার আবেদন ----
+window.s2DelAsk=()=>{if(!confirm('অ্যাকাউন্ট মোছার আবেদন পাঠাবেন? অ্যাডমিন অনুমোদন দিলে অ্যাকাউন্টটি স্থায়ীভাবে মুছে যাবে।'))return;api('/x',{op:'del-req'}).then(()=>toast('✓ আবেদন জমা হয়েছে। অ্যাডমিন যাচাই করবেন','ok')).catch(e=>toast(e.message,'err'))};
+const s2Acct=acctView;acctView=function(u){return s2Acct(u)+'<div class="w"><button class="bt o" style="width:100%;color:#e5484d;border-color:#e5484d;margin-bottom:90px" onclick="s2DelAsk()">🗑 আমার অ্যাকাউন্ট মুছতে আবেদন</button></div>'};
+
+// ---- "লাইভ" বাটন যেন লেখা না ঢাকে ----
+let s2T=0;addEventListener('scroll',e=>{if(e.target!==document&&e.target.id!=='app')return;mzFab.classList.add('s2dim');clearTimeout(s2T);s2T=setTimeout(()=>mzFab.classList.remove('s2dim'),700)},{capture:true,passive:true});
+setInterval(()=>{const a=document.activeElement;mzFab.classList.toggle('s2hide',!!(a&&a.matches('input,textarea,select')))},300);
+document.head.appendChild(elx(`<style>
+#mzfab{width:52px;height:52px;border-width:2px;animation:none;box-shadow:0 5px 14px rgba(255,45,111,.4);transition:opacity .25s}#mzfab i{font-size:18px}#mzfab b{font-size:11px}#mzfab.s2dim{opacity:.35}#mzfab.s2hide{display:none!important}
+/* অফার কার্ড ছোট */
+.cd.pk{padding:10px 12px;margin-bottom:8px}.pk .pcs{gap:5px;margin-top:6px}.pk .pc{flex-direction:row;align-items:center;gap:5px;min-width:0;padding:3px 9px;border-radius:99px;border-width:1px}.pk .pc i{font-size:11px}.pk .pc b{font-size:13px}.cd.pk .pcs+.row,.cd.pk .pcs+small+.row{margin-top:4px!important}.cd.pk .pcs+.row .bt,.cd.pk .pcs+small+.row .bt{margin:0;padding:6px 20px}.pk .pc{padding:2px 7px}.cd.pk .row b{font-size:19px!important}
+/* হালকা ও ভদ্র অ্যানিমেশন */
+.chr .ib2.mzatt,.mzp:not(:empty)~.chr .ib2.snd,img[alt="MUZAHID TELECOM"],img[alt="GP"],img[alt="Robi"],img[alt="Airtel"],img[alt="Banglalink"],img[alt="Teletalk"],img[alt="Skitto"],.mzg i,.him{animation:none}
+.ql>i:after{opacity:.55;animation-duration:7s}
+button,.ql,.sv{transition:transform .12s ease,filter .12s ease}button:active,.ql:active,.sv:active{transform:scale(.96);filter:brightness(1.05)}
+#modal.on>*{animation:s2up .22s ease-out}@keyframes s2up{from{opacity:0;transform:translateY(16px)}}
+@media(prefers-reduced-motion:reduce){#modal.on>*{animation:none}button,.ql,.sv{transition:none}}
+</style>`));
 </script>
 <style id="v29">
 .bn>div{min-height:108px!important;padding-top:12px!important;padding-bottom:12px!important}
