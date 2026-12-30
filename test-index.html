@@ -4436,12 +4436,20 @@ const botHtml=()=>+S.cfg.botOff?'<div class="bot"></div>':`<div class="cm bot"><
 const botShow=()=>{const e=document.querySelector('.bot');if(e){e.outerHTML=botHtml();document.querySelector('.bot').lastElementChild?.scrollIntoView({block:'end'})}};
 const push=(...x)=>{cbLog=[...cbLog,...x].slice(-30);botShow()};
 const staffLive=()=>(S.chat||[]).some(m=>m.u==me().p&&m.f==='a'&&Date.now()-m.d<18e5);
-window.botSay=(text,i)=>{if(i!==undefined){const x=qa()[i];if(!x)return;return push({me:1,t:x.q},{t:fill(x.a),to:x.to,l:'এখানে যান',ag:x.ag})}const r=answer(text);push({me:1,t:text},r?{t:r.a,to:r.to,l:r.l,ag:r.ag}:{t:'এ বিষয়ে এজেন্টের সাহায্য লাগবে।',ag:1})};
+window.botSay=(text,i)=>{if(i===undefined&&!answer(text))return askAI(text);if(i!==undefined){const x=qa()[i];if(!x)return;return push({me:1,t:x.q},{t:fill(x.a),to:x.to,l:'এখানে যান',ag:x.ag})}const r=answer(text);push({me:1,t:text},{t:r.a,to:r.to,l:r.l,ag:r.ag})};
 const cs0=chSend;chSend=function(){const i=document.getElementById('ci'),t=((i&&i.value)||chD||'').trim(),u=me();
   if(u&&!u.admin&&t&&!chIm&&!agent&&!staffLive()&&!+S.cfg.botOff){const r=answer(t);
     if(r){chD='';if(i)i.value='';return push({me:1,t},{t:r.a,to:r.to,l:r.l,ag:r.ag})}
-    agent=true;push({t:'এই প্রশ্নটি আমাদের এজেন্টের কাছে পাঠালাম। উত্তর এখানেই পাবেন।'})}
+    if(i)i.value='';chD='';askAI(t);return}
   return cs0.apply(this,arguments)};
+let aiBusy=false;
+const toAgent=t=>{agent=true;push({t:'এই প্রশ্নটি আমাদের এজেন্টের কাছে পাঠালাম। উত্তর এখানেই পাবেন।'});let i=document.getElementById('ci'),tmp=null;
+  if(!i){tmp=i=document.body.appendChild(elx('<input id="ci" hidden>'))}
+  const k=i.value,d=chD,m=chIm;i.value=t;chIm=null;window.__csl=0;cs0();chIm=m;if(tmp)tmp.remove();else{const n=document.getElementById('ci');if(n)n.value=k}chD=d||k};
+async function askAI(t){if(aiBusy)return toast('একটু অপেক্ষা করুন, উত্তর আসছে');aiBusy=true;const who=me().p,wait={t:'✍️ উত্তর লিখছি…'};push({me:1,t},wait);let a='';
+  try{a=(await api('/x',{op:'ai',q:t})).a||''}catch(e){}
+  aiBusy=false;if(!me()||me().p!==who)return;cbLog=cbLog.filter(x=>x!==wait);
+  if(a)push({t:'🤖 '+a,ag:1});else toAgent(t)}
 window.botAgent=()=>{if(agent)return toast('আপনার বার্তা লিখুন, এজেন্ট উত্তর দেবেন');agent=true;push({t:'অনুগ্রহ করে অপেক্ষা করুন, আমাদের প্রতিনিধি এখানেই উত্তর দেবেন। আপনার সমস্যাটি লিখুন।'});const i=document.getElementById('ci');if(i){const k=i.value;i.value='আমি একজন এজেন্টের সাথে কথা বলতে চাই';cs0();i.value=k}};
 const cv0=chatView;chatView=function(u){return cv0(u).replace('<div class="chc">',botHtml()+'<div class="chc">')};
 let bu='';const out2=out;out=function(){cbLog=[];agent=false;return out2.apply(this,arguments)};
