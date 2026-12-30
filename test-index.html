@@ -1082,7 +1082,7 @@ return sub('টপআপ')+`<div class="w"><div class="cd" style="margin-top:12p
 function fnext(){const a=+String($('#fa').value).replace(/\D/g,''),mn=+S.cfg.minDep||20,mx=FMAX();fa=a||'';if(!(a>=mn)){ferr='সর্বনিম্ন ডিপোজিট '+T(mn);render();return toast(ferr)}if(a>mx){ferr='সর্বোচ্চ ডিপোজিট '+T(mx);render();return toast(ferr)}ferr='';fs=2;render()}
 function autoPanel(){return `<div class="cd soon"><div class="soonic">⚡</div><b>অটো পেমেন্ট গেটওয়ে</b><p>শীঘ্রই আসছে। এখন ম্যানুয়াল পেমেন্টে টাকা যোগ করুন।</p><button class="bt" onclick="fmode='manual';render()">ম্যানুয়াল পেমেন্টে যান</button></div>`}
 function fundView(u){const ms=GWM();if(!ms.includes(mth))mth=ms[0]||mth;
-if(fs==1)return sub('ফান্ড যোগ করুন')+`<div class="w"><div class="cd" style="margin-top:12px"><div class="row"><small style="color:var(--m)">ধরন</small><b>মূল ব্যালেন্স</b></div><label for="fa" class="lb" style="margin-top:8px">পরিমাণ</label><div class="amt"><span>৳</span><input id="fa" inputmode="numeric" maxlength="7" placeholder="0" value="${fa}" aria-label="পরিমাণ" oninput="this.value=this.value.replace(/\\D/g,'');fa=this.value;ferr='';var e=$('#ferr');if(e)e.textContent=''"></div><div id="ferr" class="er" role="alert">${esc(ferr)}</div><p class="cb">বর্তমান ব্যালেন্স <b>${T(u.bal)}</b></p></div><div class="amtg five">${[100,200,500,1000,2000].map(v=>`<button class="${+fa==v?'on':''}" onclick="fa=${v};ferr='';render()">${T(v)}</button>`).join('')}</div><small class="dn">সর্বনিম্ন ${T(+S.cfg.minDep||20)} · সর্বোচ্চ ${T(FMAX())}</small><button class="bt" style="width:100%;margin-top:8px" onclick="fnext()">পরবর্তী ধাপ</button></div>`;
+if(fs==1)return sub('ফান্ড যোগ করুন')+`<div class="w"><div class="cd" style="margin-top:12px"><div class="row"><small style="color:var(--m)">ধরন</small><b>মূল ব্যালেন্স</b></div><label for="fa" class="lb" style="margin-top:8px">পরিমাণ</label><div class="amt"><span>৳</span><input id="fa" inputmode="numeric" maxlength="7" placeholder="0" value="${fa}" aria-label="পরিমাণ" oninput="this.value=this.value.replace(/\\D/g,'');fa=this.value;ferr='';var e=$('#ferr');if(e)e.textContent=''"></div><div id="ferr" class="er" role="alert">${esc(ferr)}</div><p class="cb">বর্তমান ব্যালেন্স <b>${T(u.bal)}</b></p></div><div class="amtg five">${[100,200,500,1000,2000,3000,5000,10000,20000].map(v=>`<button class="${+fa==v?'on':''}" onclick="fa=${v};ferr='';render()">${T(v)}</button>`).join('')}</div><small class="dn">সর্বনিম্ন ${T(+S.cfg.minDep||20)} · সর্বোচ্চ ${T(FMAX())}</small><button class="bt" style="width:100%;margin-top:8px" onclick="fnext()">পরবর্তী ধাপ</button></div>`;
 const num=String(S.cfg[mth.toLowerCase()]||'').trim(),fm=FMETH[mth]||{how:'পেমেন্ট অ্যাপ খুলে "Send Money" বেছে নিন'},ur=unread(u);
 const hdr=`<div class="p2h"><button class="p2b" aria-label="পেছনে যান" onclick="fs=1;ftx='';render()"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="p2br" onclick="go('home')">${logo(48)}<div class="bt2"><b><span>MUZAHID</span><em>TELECOM</em></b><small>Connect Beyond Limits…</small></div></div><div class="p2r"><span class="p2a" onclick="go('acct')"><img src="${avSrc(u)}" alt="প্রোফাইল"><i></i></span><button class="p2n" aria-label="নোটিফিকেশন" onclick="go('nts')">${ICN.bell}${ur?`<span class="bd">${ur>9?'9+':ur}</span>`:''}</button><button class="p2l" aria-label="ভাষা" onclick="togLang()">${LANG=='en'?'EN':'BN'} ▾</button></div></div>`;
 const ttl=`<div class="p2t">${ICN.shield(52)}<div><h1>পেমেন্ট নিশ্চিত করুন</h1><small>নিরাপদ ও দ্রুত লেনদেন</small></div></div>`;
@@ -4300,6 +4300,156 @@ window.ctGo=k=>{const h=S.cfg.help&&!/X/.test(S.cfg.help)?String(S.cfg.help).tri
   if(k==='wa'){window.open('https://wa.me/'+num(v),'_blank','noopener');return}
   if(k==='tg'){window.open('https://t.me/'+(/^[0-9+\s-]+$/.test(v)?'+'+num(v):encodeURIComponent(v.replace(/^@/,''))),'_blank','noopener');return}
   try{navigator.clipboard.writeText(v).catch(()=>{})}catch(e){}toast('নম্বর কপি হয়েছে: '+v+' — ইমোতে খুঁজে চ্যাট করুন','ok')};
+
+// ডিসকভার: তারিখ, নামাজের সময়, কিবলা, মসজিদ, কুরআন, দোয়া
+const R2=Math.PI/180,DPL=[['ঢাকা',23.81,90.41],['চট্টগ্রাম',22.36,91.78],['রাজশাহী',24.37,88.60],['খুলনা',22.85,89.54],['বরিশাল',22.70,90.35],['সিলেট',24.89,91.87],['রংপুর',25.74,89.25],['ময়মনসিংহ',24.75,90.41],['কুমিল্লা',23.46,91.18]];
+const bnN=x=>String(x).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const loc=()=>{try{const l=JSON.parse(localStorage.getItem('mz_loc'));if(l&&l.length===3)return l}catch(e){}return DPL[0]};
+const dhk=(t=Date.now())=>new Date(t+216e5);
+function sunT(day,lat,lng){const d=Math.floor(day/864e5)+2440587.5-2451545+0.25,fix=(a,b)=>a-b*Math.floor(a/b),g=fix(357.529+.98560028*d,360)*R2,q=fix(280.459+.98564736*d,360),L=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*R2,e=(23.439-36e-8*d)*R2,ra=fix(Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/R2/15,24),dec=Math.asin(Math.sin(e)*Math.sin(L));
+  let eq=q/15-ra;if(eq>12)eq-=24;if(eq<-12)eq+=24;const noon=12+6-lng/15-eq,H=alt=>Math.acos((Math.sin(alt)-Math.sin(lat*R2)*Math.sin(dec))/(Math.cos(lat*R2)*Math.cos(dec)))/R2/15;
+  return{fajr:noon-H(-18*R2),rise:noon-H(-.833*R2),zuhr:noon,asr:noon+H(Math.atan(1/(2+Math.tan(Math.abs(lat*R2-dec))))),mag:noon+H(-.833*R2),isha:noon+H(-18*R2)}}
+const OFF={fajr:0,rise:0,zuhr:2,asr:-2,mag:2,isha:0};
+function times(){const n=dhk(),day=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()),l=loc(),t=sunT(day,l[1],l[2]),o={};for(const k in t)o[k]=day+Math.round(t[k]*60+OFF[k])*6e4;return o}
+const hm=ms=>{const d=new Date(ms),h=d.getUTCHours(),m=d.getUTCMinutes();return bnN((h%12||12)+':'+String(m).padStart(2,'0'))};
+const WQ=[['fajr','ফজর'],['zuhr','জোহর'],['asr','আসর'],['mag','মাগরিব'],['isha','এশা']];
+function nextW(){const t=times(),now=Date.now()+216e5;for(const[k,n]of WQ)if(t[k]>now)return{n,at:t[k],left:t[k]-now};return{n:'ফজর',at:t.fajr+864e5,left:t.fajr+864e5-now}}
+const leftS=ms=>{const s=Math.max(0,Math.floor(ms/1000));return bnN(Math.floor(s/3600)+' ঘণ্টা '+Math.floor(s%3600/60)+' মিনিট '+s%60+' সেকেন্ড')};
+function bnDate(){const n=dhk(),y=n.getUTCFullYear(),t=Date.UTC(y,n.getUTCMonth(),n.getUTCDate());let by=y-593,s=Date.UTC(y,3,14);if(t<s){by--;s=Date.UTC(y-1,3,14)}
+  const sy=new Date(s).getUTCFullYear()+1,leap=sy%4===0&&(sy%100!==0||sy%400===0),M=['বৈশাখ','জ্যৈষ্ঠ','আষাঢ়','শ্রাবণ','ভাদ্র','আশ্বিন','কার্তিক','অগ্রহায়ণ','পৌষ','মাঘ','ফাল্গুন','চৈত্র'],L=[31,31,31,31,31,31,30,30,30,30,leap?30:29,30];
+  let d=Math.round((t-s)/864e5),i=0;while(d>=L[i])d-=L[i++];return bnN(d+1)+' '+M[i]+' '+bnN(by)+' বঙ্গাব্দ'}
+const gDate=()=>new Date().toLocaleDateString('bn-BD',{timeZone:'Asia/Dhaka',weekday:'long',day:'numeric',month:'long',year:'numeric'});
+function hDate(){try{return new Date(Date.now()+(S.cfg.hij===undefined?-1:+S.cfg.hij)*864e5).toLocaleDateString('bn-BD-u-ca-islamic-umalqura',{timeZone:'Asia/Dhaka',day:'numeric',month:'long',year:'numeric'}).replace(/যুগ|AH/g,'').trim()+' হিজরি'}catch(e){return''}}
+const qib=()=>{const l=loc(),a=21.4225*R2,b=(39.8262-l[2])*R2,p=l[1]*R2;return(Math.atan2(Math.sin(b),Math.cos(p)*Math.tan(a)-Math.sin(p)*Math.cos(b))/R2+360)%360};
+const DUA=[['খাওয়ার আগে','بِسْمِ اللَّهِ','আল্লাহর নামে শুরু করছি।'],['খাওয়ার পরে','الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ','সব প্রশংসা আল্লাহর, যিনি আমাদের খাওয়ালেন, পান করালেন এবং মুসলিম বানালেন।'],['ঘুমানোর আগে','اللَّهُمَّ بِاسْمِكَ أَمُوتُ وَأَحْيَا','হে আল্লাহ, আপনার নামেই আমি মরি ও বাঁচি।'],['ঘুম থেকে উঠে','الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ','সব প্রশংসা আল্লাহর, যিনি মৃত্যুর (ঘুমের) পর আমাদের জীবিত করলেন; তাঁর কাছেই ফিরে যেতে হবে।'],['বাবা-মায়ের জন্য','رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا','হে আমার রব, তাঁদের প্রতি দয়া করুন, যেমন তাঁরা শৈশবে আমাকে লালন করেছেন।'],['জ্ঞান বৃদ্ধির জন্য','رَبِّ زِدْنِي عِلْمًا','হে আমার রব, আমার জ্ঞান বাড়িয়ে দিন।'],['দুনিয়া ও আখিরাতের কল্যাণ','رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ','হে আমাদের রব, দুনিয়া ও আখিরাতে কল্যাণ দিন এবং আগুনের শাস্তি থেকে রক্ষা করুন।'],['মসজিদে প্রবেশ','اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ','হে আল্লাহ, আমার জন্য আপনার রহমতের দরজা খুলে দিন।'],['মসজিদ থেকে বের হতে','اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ','হে আল্লাহ, আমি আপনার অনুগ্রহ চাই।']];
+const SUR=[['১. আল-ফাতিহা',1],['১৮. আল-কাহফ',18],['৩৬. ইয়াসিন',36],['৫৫. আর-রাহমান',55],['৫৬. আল-ওয়াকিয়া',56],['৬৭. আল-মুলক',67],['১১২. আল-ইখলাস',112],['১১৩. আল-ফালাক',113],['১১৪. আন-নাস',114]];
+let dvw='',hdg=null;
+const ori=e=>{const h=e.webkitCompassHeading!==undefined?e.webkitCompassHeading:(e.absolute&&e.alpha!==null?360-e.alpha:null);if(h===null)return;hdg=h;const n=document.getElementById('qn');if(n)n.style.transform=`rotate(${qib()-h}deg)`;const s=document.getElementById('qs');if(s){const df=Math.abs(((qib()-h+540)%360)-180);s.textContent=df<6?'✅ আপনি এখন কিবলামুখী':'তীর ওপরের দিকে আসা পর্যন্ত ঘুরুন'}};
+const stopOri=()=>{removeEventListener('deviceorientationabsolute',ori);removeEventListener('deviceorientation',ori)};
+const svgI=(p,s=24,w=1.8)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const ICO={mos:'<path d="M4 21v-8h16v8M2 21h20M6 13c0-4 4-5 6-8 2 3 6 4 6 8M12 5V2M10 21v-3a2 2 0 014 0v3"/>',com:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',book:'<path d="M12 6c-2-2-6-2-9-1v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/>',dua:'<path d="M11 21v-9L9 4.5a1.3 1.3 0 00-2.5.5l.5 7-3 4 3 5M13 21v-9l2-7.5a1.3 1.3 0 012.5.5l-.5 7 3 4-3 5"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.500 1.500m11 11L19 19M19 5l-1.500 1.500m-11 11L5 19"/>',rise:'<path d="M17 18a5 5 0 00-10 0M12 3v6m-3-3l3-3 3 3M2 18h2m16 0h2M5 11l1.500 1.500M19 11l-1.500 1.500M2 22h20"/>',set:'<path d="M17 18a5 5 0 00-10 0M12 3v6m-3-3l3 3 3-3M2 18h2m16 0h2M5 11l1.500 1.500M19 11l-1.500 1.500M2 22h20"/>',moon:'<path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z"/>'};
+const WI={fajr:ICO.rise,zuhr:ICO.sun,asr:ICO.sun,mag:ICO.set,isha:ICO.moon};
+const SKY='<svg class="sky" viewBox="0 0 400 110" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="currentColor" d="M0 110V92h38V60l6-12 6 12v32h30V78q0-22 26-34 26 12 26 34v14h24V70q0-34 44-52 44 18 44 52v22h24V78q0-22 26-34 26 12 26 34v14h30V60l6-12 6 12v32h38v18z"/></svg>';
+function span(){const t=times(),now=Date.now()+216e5,n=nextW();const all=[t.isha-864e5,t.fajr,t.zuhr,t.asr,t.mag,t.isha,t.fajr+864e5];const prev=all.filter(x=>x<=now).pop();return Math.min(100,Math.max(2,Math.round((now-prev)/(n.at-prev)*100)))}
+const boxes=ms=>{const s=Math.max(0,Math.floor(ms/1000));return[[Math.floor(s/3600),'ঘণ্টা'],[Math.floor(s%3600/60),'মিনিট'],[s%60,'সেকেন্ড']].map(x=>`<span><b>${bnN(String(x[0]).padStart(2,'0'))}</b><small>${x[1]}</small></span>`).join('')};
+function discBody(){const head=(t,extra='')=>`<div class="dh"><button aria-label="পেছনে" onclick="discBack()">${svgI('<path d="M15 5l-7 7 7 7"/>',24,2.6)}</button><b>${t}</b>${extra}</div>`;
+  if(dvw==='q')return head('কিবলা কম্পাস')+`<div class="dc ctr2"><p>উত্তর দিক থেকে কিবলা <b>${bnN(Math.round(qib()))}°</b></p><div class="qd"><div id="qn" style="transform:rotate(${qib()}deg)"><span>🕋</span><i></i></div></div><p id="qs">ফোন সমতলে ধরুন। তীর না ঘুরলে ওপরের দিক উত্তর ধরে মিলিয়ে নিন।</p><button class="dbt" onclick="qibOn()">কম্পাস চালু করুন</button></div>`;
+  if(dvw==='k')return head('কুরআন মাজিদ')+`<div class="dc"><p>পড়া ও শোনার জন্য Quran.com খুলবে।</p>${SUR.map(s=>`<a class="drow" target="_blank" rel="noopener" href="https://quran.com/${s[1]}">${s[0]}<span>›</span></a>`).join('')}<a class="dbt" target="_blank" rel="noopener" href="https://quran.com/">সম্পূর্ণ কুরআন</a></div>`;
+  if(dvw==='d')return head('দৈনিক দোয়া')+DUA.map(d=>`<div class="dc"><em>${d[0]}</em><p class="ar2" dir="rtl" lang="ar">${d[1]}</p><p>${d[2]}</p></div>`).join('');
+  const t=times(),n=nextW(),l=loc(),du=DUA[Math.floor(Date.now()/864e5)%DUA.length];
+  return head('ডিসকভার',`<label class="dlocx">📍<select aria-label="জেলা" onchange="discLoc(this.value)">${l[0]==='আমার অবস্থান'?'<option value="-1" selected>আমার অবস্থান</option>':''}${DPL.map((p,i)=>`<option value="${i}" ${p[0]===l[0]?'selected':''}>${p[0]}</option>`).join('')}<option value="gps">আমার লোকেশন নিন</option></select></label>`)+
+  `<div class="dhr"><div class="dd"><b>${gDate()}</b><small>${bnDate()} · ${hDate()}</small></div><small>পরবর্তী ওয়াক্ত</small><h2>${n.n} <span>${hm(n.at)}</span></h2><div class="dbx" id="dcd">${boxes(n.left)}</div><div class="dpr"><i style="width:${span()}%"></i></div>${SKY}</div>
+  <div class="dtools">${[["discMosque()",ICO.mos,'মসজিদ খুঁজুন','#0f9d6e'],["discGo('q')",ICO.com,'কিবলা','#e5781f'],["discGo('k')",ICO.book,'কুরআন','#4f46e5'],["discGo('d')",ICO.dua,'দোয়া','#d6336c']].map(x=>`<button onclick="${x[0]}"><i style="background:${x[3]}">${svgI(x[1],28)}</i>${x[2]}</button>`).join('')}</div>
+  <div class="dc"><em>আজকের নামাজের সময়সূচি</em>${WQ.map(w=>`<div class="dpw${w[1]===n.n?' on':''}"><i>${svgI(WI[w[0]],22)}</i><b>${w[1]}</b><span>${hm(t[w[0]])}</span></div>`).join('')}</div>
+  <div class="d2"><div class="dc"><i>${svgI(ICO.moon)}</i><small>সাহরির শেষ</small><b>${hm(t.fajr-3*6e4)}</b></div><div class="dc"><i>${svgI(ICO.set)}</i><small>ইফতার</small><b>${hm(t.mag)}</b></div><div class="dc"><i>${svgI(ICO.rise)}</i><small>সূর্যোদয়</small><b>${hm(t.rise)}</b></div></div>
+  <div class="dc ddu" onclick="discGo('d')"><em>আজকের দোয়া · ${du[0]}</em><p class="ar2" dir="rtl" lang="ar">${du[1]}</p><p>${du[2]}</p></div>
+  <p class="dnote">সময় হিসাব করে বের করা, স্থানীয় মসজিদের সাথে মিলিয়ে নিন।</p>`}
+const discDraw=()=>{const e=document.getElementById('disc');if(e){e.innerHTML=`<div>${discBody()}</div>`;e.scrollTop=0}};
+window.discOpen=()=>{dvw='';if(!document.getElementById('disc'))document.body.appendChild(elx('<div id="disc"></div>'));discDraw()};
+window.discGo=v=>{dvw=v;discDraw()};
+window.discBack=()=>{stopOri();if(dvw){dvw='';discDraw()}else document.getElementById('disc')?.remove()};
+window.discGps=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{try{localStorage.setItem('mz_loc',JSON.stringify(['আমার অবস্থান',p.coords.latitude,p.coords.longitude]))}catch(e){}discDraw()},()=>{toast('লোকেশন পাওয়া যায়নি। অনুমতি দিন','err');discDraw()},{timeout:10000}):toast('এই ফোনে লোকেশন নেই','err');
+window.discLoc=i=>{if(i==='gps')return discGps();if(+i<0)return;try{localStorage.setItem('mz_loc',JSON.stringify(DPL[+i]))}catch(e){}discDraw()};
+window.discMosque=()=>window.open('https://www.google.com/maps/search/'+encodeURIComponent('মসজিদ')+(loc()[0]==='আমার অবস্থান'?'/@'+loc()[1]+','+loc()[2]+',15z':''),'_blank','noopener');
+window.qibOn=async()=>{try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')return toast('অনুমতি দেওয়া হয়নি','err')}catch(e){}stopOri();addEventListener('deviceorientationabsolute',ori);addEventListener('deviceorientation',ori);setTimeout(()=>{if(hdg===null)toast('এই ডিভাইসে কম্পাস সেন্সর পাওয়া যায়নি')},2500)};
+function discCard(){const a=document.getElementById('app'),g=a&&a.querySelector('.sg');if(!g||!me())return;const n=nextW(),txt=`${n.n} ${hm(n.at)}`;let c=a.querySelector('[data-x="dsc"]');
+  if(!c){const h=g.previousElementSibling||g;h.insertAdjacentHTML('beforebegin',`<div data-x="dsc" class="dcard" role="button" tabindex="0" onclick="discOpen()"><div class="t"><small>পরবর্তী ওয়াক্ত</small><b></b><em></em></div><span class="go">ডিসকভার ›</span>${SKY}</div>`);c=a.querySelector('[data-x="dsc"]')}
+  const b=c.querySelector('b'),e=c.querySelector('em'),s=Math.floor(n.left/1000),lt=bnN(`বাকি ${Math.floor(s/3600)} ঘণ্টা ${Math.floor(s%3600/60)} মিনিট`);if(b.textContent!==txt)b.textContent=txt;if(e.textContent!==lt)e.textContent=lt}
+setInterval(()=>{try{discCard();const c=document.getElementById('dcd');if(c)c.innerHTML=boxes(nextW().left)}catch(e){console.error(e)}},1000);
+const rnd2=render;render=function(){const r=rnd2.apply(this,arguments);try{if(!me())document.getElementById('disc')?.remove();discCard()}catch(e){console.error(e)}return r};
+document.head.appendChild(elx(`<style>
+#disc{position:fixed;inset:0;z-index:9000;background:#eef2f9;color:#14213d;overflow:auto;padding:0 14px calc(28px + env(safe-area-inset-bottom,0px))}
+#disc>div{max-width:540px;margin:0 auto}
+.dh{position:sticky;top:0;z-index:3;background:#eef2f9;display:flex;align-items:center;gap:10px;padding:12px 0}.dh>b{font-size:21px;font-weight:800;flex:1}
+.dh button{width:44px;height:44px;border-radius:15px;border:0;background:#fff;color:#14213d;display:grid;place-items:center;box-shadow:0 4px 12px rgba(20,33,61,.12);cursor:pointer}
+.dlocx{display:flex;align-items:center;background:#fff;border-radius:99px;padding:0 6px 0 12px;box-shadow:0 4px 12px rgba(20,33,61,.1)}.dlocx select{border:0!important;background:none!important;color:#14213d!important;margin:0!important;width:auto!important;max-width:150px;padding:9px 6px!important;font-weight:700}
+.dhr{position:relative;overflow:hidden;border-radius:28px;padding:18px 18px 74px;color:#fff;text-align:center;background:linear-gradient(165deg,#0b1547,#2b2a84 45%,#8a3f9b 78%,#f08a5d);box-shadow:0 14px 30px rgba(43,42,132,.35)}
+.dhr .dd{margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid rgba(255,255,255,.2)}.dhr .dd b{display:block;font-size:17px}.dhr small{opacity:.85;font-size:13px}
+.dhr h2{font-size:34px;margin:4px 0 12px;font-weight:800}.dhr h2 span{color:#ffd76a}
+.dbx{display:flex;justify-content:center;gap:10px}.dbx span{min-width:72px;padding:9px 6px;border-radius:16px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25)}.dbx b{display:block;font-size:25px;line-height:1.2}.dbx small{font-size:11.5px}
+.dpr{height:6px;border-radius:4px;background:rgba(255,255,255,.22);margin-top:16px;overflow:hidden}.dpr i{display:block;height:100%;background:#ffd76a}
+.sky{position:absolute;left:0;right:0;bottom:0;width:100%;height:62px;color:rgba(6,10,40,.55);pointer-events:none}
+.dtools{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0;background:#fff;border-radius:22px;padding:14px 6px;box-shadow:0 8px 20px rgba(20,33,61,.08)}
+.dtools button{border:0;background:none;font:inherit;font-size:13px;font-weight:700;color:#14213d;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;padding:0}
+.dtools i{width:58px;height:58px;border-radius:20px;display:grid;place-items:center;color:#fff;box-shadow:0 8px 16px rgba(20,33,61,.2)}
+.dc{background:#fff;border-radius:22px;padding:16px;margin-bottom:14px;box-shadow:0 8px 20px rgba(20,33,61,.08)}
+.dc em{display:block;font-style:normal;font-weight:800;font-size:16px;margin-bottom:8px}.dc p{margin:6px 0;line-height:1.7}
+.dpw{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px}.dpw i{width:40px;height:40px;border-radius:13px;background:#eef2f9;color:#4f46e5;display:grid;place-items:center}.dpw b{flex:1;font-size:16px}.dpw span{font-size:18px;font-weight:800}
+.dpw.on{background:linear-gradient(100deg,#4338ca,#7c3aed);color:#fff;box-shadow:0 8px 18px rgba(67,56,202,.35)}.dpw.on i{background:rgba(255,255,255,.2);color:#fff}
+.d2{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.d2 .dc{text-align:center;padding:14px 4px}.d2 i{color:#e5781f}.d2 small{display:block;font-size:12.5px;color:#64748b;margin:4px 0}.d2 b{font-size:20px}
+.ddu{background:linear-gradient(135deg,#ecfdf5,#fff);border:1px solid #a7f3d0;cursor:pointer}
+.ar2{font-size:24px;line-height:2;text-align:right}
+.dnote{text-align:center;font-size:12.5px;color:#64748b}
+.drow{display:flex;justify-content:space-between;padding:14px 2px;border-bottom:1px solid #e2e8f0;color:#14213d;text-decoration:none}
+.dbt{display:block;width:100%;box-sizing:border-box;text-align:center;text-decoration:none;margin-top:14px;padding:13px;border:0;border-radius:16px;background:#4338ca;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.ctr2{text-align:center}
+.qd{width:230px;height:230px;margin:14px auto;border-radius:50%;border:8px solid #e0e7ff;position:relative}
+#qn{position:absolute;inset:0;transition:transform .2s}#qn span{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:30px}#qn i{position:absolute;left:calc(50% - 4px);top:50px;width:8px;height:64px;border-radius:4px;background:#4338ca}
+.dcard{position:relative;overflow:hidden;display:flex;align-items:center;gap:12px;padding:16px 16px 20px;margin:10px 0;border-radius:24px;color:#fff;cursor:pointer;background:linear-gradient(110deg,#0b1547,#3730a3 55%,#9d4edd);box-shadow:0 10px 22px rgba(55,48,163,.35)}
+.dcard .t{flex:1;position:relative;z-index:1}.dcard small{display:block;font-size:12.5px;opacity:.85}.dcard b{display:block;font-size:22px;color:#ffd76a;line-height:1.3}.dcard em{display:block;font-style:normal;font-size:13px}
+.dcard .go{position:relative;z-index:1;background:#fff;color:#2b2a84;font-weight:800;font-size:13.5px;padding:10px 14px;border-radius:99px;white-space:nowrap}
+.dcard .sky{height:44px;left:auto;width:65%;color:rgba(255,255,255,.14)}
+</style>`));
+
+// অটো চ্যাট বটের শুরুর প্রশ্ন-উত্তর (অ্যাডমিন বদলাতে পারেন)
+const BOTHI='আসসালামু আলাইকুম {name}! আমি মুজাহিদ টেলিকম সহকারী। আপনার প্রশ্ন লিখুন অথবা নিচের বাটন চাপুন।';
+const BOTDEF=[
+{q:'রিচার্জ করব কীভাবে',k:'রিচার্জ,recharge,ফ্লেক্সি',a:'হোমে "মোবাইল রিচার্জ" চাপুন, নম্বর ও টাকা দিন, তারপর পিন দিয়ে নিশ্চিত করুন।',to:'topup'},
+{q:'টাকা যোগ করব কীভাবে',k:'টাকা যোগ,ডিপোজিট,এড মানি,add money,deposit',a:'"টাকা যোগ" চাপুন, পরিমাণ দিন, তারপর পেমেন্ট পদ্ধতি বেছে নিন। সর্বনিম্ন ৳{mindep}।',to:'fund'},
+{q:'টাকা কেটেছে, ব্যালেন্সে আসেনি',k:'টাকা কেটে,কেটেছে,ব্যালেন্সে আসেনি,যোগ হয়নি,টাকা পাইনি',a:'দুঃখিত। ট্রানজেকশন আইডি, পাঠানো নম্বর আর পেমেন্টের স্ক্রিনশট এখানে পাঠান, যাচাই করে জানানো হবে। আপনার পিন বা ওটিপি পাঠাবেন না।',to:'',ag:1},
+{q:'রিচার্জ পৌঁছায়নি',k:'রিচার্জ আসেনি,রিচার্জ পাইনি,রিচার্জ হয়নি,ভুল নম্বরে',a:'লেনদেন পাতায় অর্ডারের অবস্থা দেখুন। "সম্পন্ন" দেখালেও না পেলে নম্বর, টাকা ও সময় লিখে এজেন্টকে পাঠান।',to:'hist',ag:1},
+{q:'পিন ভুলে গেছি',k:'পিন,pin,পাসওয়ার্ড,password',a:'লগইন পাতায় "পিন ভুলে গেছেন?" চাপুন। পিন বা ওটিপি কাউকে বলবেন না।',to:'acct'},
+{q:'লোন নেব',k:'লোন,ধার,loan',a:'লোন পাতায় আপনার সীমা ও শর্ত দেখুন।',to:'loan'},
+{q:'',k:'সালাম,হ্যালো,হাই,hello',a:'ওয়ালাইকুম আসসালাম! কীভাবে সাহায্য করতে পারি?',to:''},
+{q:'',k:'ধন্যবাদ,thanks,thank you',a:'আপনাকেও ধন্যবাদ। মুজাহিদ টেলিকমের সাথেই থাকুন।',to:''}];
+
+// লাইভ চ্যাট সহকারী
+let cbLog=[],agent=false;
+const qa=()=>Array.isArray(S.cfg.botQA)&&S.cfg.botQA.length?S.cfg.botQA:BOTDEF;
+const norm=s=>String(s||'').toLowerCase().normalize('NFC').replace(/\s+/g,' ').trim();
+const hit=(t,k)=>String(k||'').split(/[,،]/).map(norm).filter(Boolean).reduce((m,x)=>t.includes(x)&&x.length>m?x.length:m,0);
+const real=v=>v&&!/X/i.test(v)?v:'';
+const fill=s=>{const u=me()||{};return String(s).replace(/\{(\w+)\}/g,(m,k)=>({name:u.name||'',balance:T(u.bal||0),points:String(u.pts||0),mindep:String(+S.cfg.minDep||20),help:real(S.cfg.help)||'01754773893',bkash:real(S.cfg.bkash)||'-',nagad:real(S.cfg.nagad)||'-',rocket:real(S.cfg.rocket)||'-'}[k]??m))};
+const myL=a=>(a||[]).filter(o=>o.p==me().p).sort((x,y)=>y.d-x.d).slice(0,3);
+const LIVE=[
+['ব্যালেন্স,balance,কত টাকা আছে',()=>[`আপনার বর্তমান ব্যালেন্স ${T(me().bal)}।`,'wal','ওয়ালেট দেখুন']],
+['অর্ডার,অর্ডারের অবস্থা,order,status,রিচার্জ হয়েছে কি',()=>{const L=myL(S.orders);return[L.length?'আপনার সর্বশেষ অর্ডার:\n'+L.map(o=>`• ${o.type} ${o.n||''} ${T(o.a)} — ${STX(o.s)}`).join('\n'):'আপনার কোনো অর্ডার নেই।','hist','সব অর্ডার']}],
+['ডিপোজিটের অবস্থা,ডিপোজিট হয়েছে,ডিপোজিট স্ট্যাটাস',()=>{const L=myL(S.deps);return[L.length?'আপনার সর্বশেষ ডিপোজিট:\n'+L.map(d=>`• ${d.m} ${T(d.a)} — ${STX(d.s)}`).join('\n'):'কোনো ডিপোজিট রিকোয়েস্ট নেই।','hist','লেনদেন']}],
+['অফার,প্যাক,জিবি,মিনিট,এমবি,offer,pack',t=>{const op=[['GP',/gp|জিপি|গ্রামীণ/],['Robi',/robi|রবি/],['Banglalink',/banglalink|বাংলালিংক/],['Airtel',/airtel|এয়ারটেল/],['Teletalk',/teletalk|টেলিটক/]].find(x=>x[1].test(t)),n=Date.now();
+  const L=(S.packs||[]).filter(k=>!k.off&&(!k.st||k.st<=n)&&(!k.en||k.en>=n)&&(!k.exp||k.exp>n||k.old>k.price)&&(!op||k.op==op[0])).sort((a,b)=>a.price-b.price).slice(0,6);
+  return[L.length?(op?op[0]+' এর':'চলতি')+' কিছু অফার:\n'+L.map(k=>`• ${k.name} — ${T(k.price)}`).join('\n'):'এখন কোনো অফার পাওয়া যাচ্ছে না।','offers','সব অফার']}],
+['পয়েন্ট,লেভেল,point,রিওয়ার্ড',()=>[`আপনার পয়েন্ট ${me().pts||0}, লেভেল ${lvl(lp(me()))}।`,'pts','পয়েন্ট দেখুন']],
+['বিকাশ,নগদ,রকেট,পেমেন্ট নম্বর,bkash,nagad',()=>{const L=[['বিকাশ',S.cfg.bkash],['নগদ',S.cfg.nagad],['রকেট',S.cfg.rocket],['উপায়',S.cfg.upay]].filter(x=>real(x[1]));return[L.length?'পেমেন্ট নম্বর:\n'+L.map(x=>`• ${x[0]}: ${x[1]}`).join('\n'):'"টাকা যোগ" পাতায় পেমেন্ট পদ্ধতি দেখুন।','fund','টাকা যোগ']}],
+['হেল্পলাইন,যোগাযোগ,কল করব,ফোন নম্বর',()=>[`আমাদের হেল্পলাইন: ${fill('{help}')}`,'help','সাপোর্ট']],
+['নোটিশ,আপডেট,ঘোষণা,সার্ভার',()=>{const n=Date.now(),L=[...(S.cfg.sch||[]).filter(x=>(!x.st||x.st<=n)&&(!x.en||x.en>n)).map(x=>x.t),S.cfg.note].filter(Boolean);return[L.length?L.join('\n'):'এই মুহূর্তে কোনো ঘোষণা নেই।','','']}]];
+function answer(q){const t=norm(q);let best=null,sc=0;
+  for(const x of qa()){const s=hit(t,x.k);if(s>sc){sc=s;best={a:fill(x.a),to:x.to,l:'এখানে যান',ag:x.ag}}}
+  for(const x of LIVE){const s=hit(t,x[0]);if(s>sc){sc=s;const r=x[1](t);best={a:r[0],to:r[1],l:r[2]}}}
+  if(!best)return null;
+  const off=Object.values(S.cfg.opOff||{}).filter(o=>norm(o)&&t.includes(norm(o)));
+  if(off.length)best.a=`⚠ ${off.join(', ')} এ সেবা সাময়িক বন্ধ আছে।\n`+best.a;
+  if(+S.cfg.mt)best.a='⚠ এখন রক্ষণাবেক্ষণের কাজ চলছে, কিছু সেবা বন্ধ থাকতে পারে।\n'+best.a;
+  return best}
+const bub=c=>c.me?`<div class="cb me"><p>${esc(c.t)}</p></div>`:`<div class="cb ot"><p>${esc(c.t).replace(/\n/g,'<br>')}</p>${c.to||c.ag?`<div class="bq">${c.to?`<button onclick="go('${esc(c.to)}')">${esc(c.l)} ›</button>`:''}${c.ag?'<button onclick="botAgent()">👤 এজেন্টের সাথে কথা বলুন</button>':''}</div>`:''}</div>`;
+const bChips=()=>`<div class="bchips">${['আমার ব্যালেন্স','অর্ডারের অবস্থা','চলতি অফার'].map(x=>`<button onclick="botSay('${x}')">${x}</button>`).join('')}${qa().map((x,i)=>x.q?`<button onclick="botSay(null,${i})">${esc(x.q)}</button>`:'').join('')}<button onclick="botAgent()">👤 কানেক্ট এজেন্ট</button></div>`;
+const botHtml=()=>+S.cfg.botOff?'<div class="bot"></div>':`<div class="cm bot"><div class="cb ot"><p>${esc(fill(S.cfg.botHi||BOTHI))}</p></div>${cbLog.map(bub).join('')}${bChips()}</div>`;
+const botShow=()=>{const e=document.querySelector('.bot');if(e){e.outerHTML=botHtml();document.querySelector('.bot').lastElementChild?.scrollIntoView({block:'end'})}};
+const push=(...x)=>{cbLog=[...cbLog,...x].slice(-30);botShow()};
+const staffLive=()=>(S.chat||[]).some(m=>m.u==me().p&&m.f==='a'&&Date.now()-m.d<18e5);
+window.botSay=(text,i)=>{if(i!==undefined){const x=qa()[i];if(!x)return;return push({me:1,t:x.q},{t:fill(x.a),to:x.to,l:'এখানে যান',ag:x.ag})}const r=answer(text);push({me:1,t:text},r?{t:r.a,to:r.to,l:r.l,ag:r.ag}:{t:'এ বিষয়ে এজেন্টের সাহায্য লাগবে।',ag:1})};
+const cs0=chSend;chSend=function(){const i=document.getElementById('ci'),t=((i&&i.value)||chD||'').trim(),u=me();
+  if(u&&!u.admin&&t&&!chIm&&!agent&&!staffLive()&&!+S.cfg.botOff){const r=answer(t);
+    if(r){chD='';if(i)i.value='';return push({me:1,t},{t:r.a,to:r.to,l:r.l,ag:r.ag})}
+    agent=true;push({t:'এই প্রশ্নটি আমাদের এজেন্টের কাছে পাঠালাম। উত্তর এখানেই পাবেন।'})}
+  return cs0.apply(this,arguments)};
+window.botAgent=()=>{if(agent)return toast('আপনার বার্তা লিখুন, এজেন্ট উত্তর দেবেন');agent=true;push({t:'অনুগ্রহ করে অপেক্ষা করুন, আমাদের প্রতিনিধি এখানেই উত্তর দেবেন। আপনার সমস্যাটি লিখুন।'});const i=document.getElementById('ci');if(i){const k=i.value;i.value='আমি একজন এজেন্টের সাথে কথা বলতে চাই';cs0();i.value=k}};
+const cv0=chatView;chatView=function(u){return cv0(u).replace('<div class="chc">',botHtml()+'<div class="chc">')};
+let bu='';const out2=out;out=function(){cbLog=[];agent=false;return out2.apply(this,arguments)};
+document.head.appendChild(elx(`<style>
+.cm.bot{min-height:0!important}.cm:not(.bot){min-height:40px!important}
+.bot .bq{display:flex;flex-direction:column;gap:6px;margin-top:8px}.bot .bq button{padding:10px;border-radius:12px;border:1px solid var(--p);background:var(--c);color:var(--t);font:inherit;font-weight:700;cursor:pointer}
+.bchips{scroll-margin-bottom:170px;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.bchips button{padding:9px 14px;border-radius:99px;border:1.500px solid var(--p);background:var(--c);color:var(--t);font:inherit;font-size:13.500px;font-weight:600;cursor:pointer}
+</style>`));
 </script>
 <style id="v29">
 .bn>div{min-height:108px!important;padding-top:12px!important;padding-bottom:12px!important}
@@ -4355,4 +4505,12 @@ window.ctGo=k=>{const h=S.cfg.help&&!/X/.test(S.cfg.help)?String(S.cfg.help).tri
 .ct{border:0;background:none;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:700;min-width:64px;padding:0}
 .ct i{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;color:#fff;box-shadow:0 6px 14px rgba(0,0,0,.2)}
 .ct.wa i{background:#1fa855}.ct.imo i{background:#1776d1}.ct.tg i{background:#229ed9}.ct.call i{background:#e0457b}
-</style><script>addEventListener('load',()=>setTimeout(()=>document.head.insertAdjacentHTML('beforeend',"<style id=\"v30\">\n.bn>div{min-height:132px!important;padding-top:16px!important;padding-bottom:16px!important}\n.bn>div:not(.im) .bi{width:72px!important;height:72px!important;font-size:38px!important}\n.cta:before{content:\"\"!important;width:20px;height:20px;background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b2200' stroke-width='2.2' stroke-linejoin='round'%3E%3Crect x='3' y='6' width='18' height='14' rx='3'/%3E%3Cpath d='M3 10h18M16 15h2M6 6l10-3v3'/%3E%3C/svg%3E\") center/contain no-repeat}\n@media(max-width:380px){.cta:before{display:none}}\n.sec2{display:inline-flex;align-items:center;gap:8px;padding:11px 24px;border-radius:99px;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(90deg,#047857,#10b981);box-shadow:0 6px 16px rgba(16,185,129,.4);border:2px solid #a7f3d0}\n.ctl{display:block;margin:14px 0 8px;font-size:14px;font-weight:600}\n.cts{display:flex;justify-content:center;gap:14px}\n.ct{border:0;background:none;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:700;min-width:64px;padding:0}\n.ct i{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;color:#fff;box-shadow:0 6px 14px rgba(0,0,0,.2)}\n.ct.wa i{background:#1fa855}.ct.imo i{background:#1776d1}.ct.tg i{background:#229ed9}.ct.call i{background:#e0457b}\n<\/style>"),50))</script></body></html>
+</style><script>addEventListener('load',()=>setTimeout(()=>document.head.insertAdjacentHTML('beforeend',"<style id=\"v30\">\n.bn>div{min-height:132px!important;padding-top:16px!important;padding-bottom:16px!important}\n.bn>div:not(.im) .bi{width:72px!important;height:72px!important;font-size:38px!important}\n.cta:before{content:\"\"!important;width:20px;height:20px;background:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233b2200' stroke-width='2.2' stroke-linejoin='round'%3E%3Crect x='3' y='6' width='18' height='14' rx='3'/%3E%3Cpath d='M3 10h18M16 15h2M6 6l10-3v3'/%3E%3C/svg%3E\") center/contain no-repeat}\n@media(max-width:380px){.cta:before{display:none}}\n.sec2{display:inline-flex;align-items:center;gap:8px;padding:11px 24px;border-radius:99px;font-size:17px;font-weight:800;color:#fff;background:linear-gradient(90deg,#047857,#10b981);box-shadow:0 6px 16px rgba(16,185,129,.4);border:2px solid #a7f3d0}\n.ctl{display:block;margin:14px 0 8px;font-size:14px;font-weight:600}\n.cts{display:flex;justify-content:center;gap:14px}\n.ct{border:0;background:none;font:inherit;color:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12.5px;font-weight:700;min-width:64px;padding:0}\n.ct i{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;color:#fff;box-shadow:0 6px 14px rgba(0,0,0,.2)}\n.ct.wa i{background:#1fa855}.ct.imo i{background:#1776d1}.ct.tg i{background:#229ed9}.ct.call i{background:#e0457b}\n<\/style>"),50))</script><style id="v31">
+.bn>div{aspect-ratio:2/1;min-height:150px!important}
+.bn>div:not(.im){justify-content:center}
+.bn>div:not(.im) b{font-size:clamp(20px,6vw,34px)!important}
+.bn span{font-size:clamp(13px,3.6vw,18px)!important}
+.bn>div:not(.im) .bi{width:clamp(72px,20vw,128px)!important;height:clamp(72px,20vw,128px)!important;font-size:clamp(38px,11vw,68px)!important}
+.bn>div:not(.im){padding-right:clamp(96px,27vw,170px)!important}
+.bn u{font-size:clamp(12px,3.4vw,15px)!important}
+</style><script>addEventListener('load',()=>setTimeout(()=>document.head.insertAdjacentHTML('beforeend',"<style id=\"v31\">\n.bn>div{aspect-ratio:2/1;min-height:150px!important}\n.bn>div:not(.im){justify-content:center}\n.bn>div:not(.im) b{font-size:clamp(20px,6vw,34px)!important}\n.bn span{font-size:clamp(13px,3.6vw,18px)!important}\n.bn>div:not(.im) .bi{width:clamp(72px,20vw,128px)!important;height:clamp(72px,20vw,128px)!important;font-size:clamp(38px,11vw,68px)!important}\n.bn>div:not(.im){padding-right:clamp(96px,27vw,170px)!important}\n.bn u{font-size:clamp(12px,3.4vw,15px)!important}\n<\/style>"),100))</script></body></html>
