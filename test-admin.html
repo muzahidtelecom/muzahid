@@ -2182,13 +2182,14 @@ window.s2CotpSet=async on=>{try{await api('/x',{op:'cotp-set',on,to:$('#s2to').v
 window.s2Creset=async()=>{try{await api('/x',{op:'cdev-reset',phone:$('#s2rp').value.trim()});toast('✓ হয়েছে','ok')}catch(e){toast(e.message,'err')}};
 
 // ---- মালিকের AI সহকারী ----
+const s2Own=()=>!!auth.currentUser&&auth.currentUser.uid===ADMIN; // নীরব যাচাই, কোনো বার্তা দেখায় না
 window.s2Ai=()=>{sheet(`<b>✨ আমার সহকারী (হিসাব ও বিশ্লেষণ)</b><small>শুধু দেখে ও বুঝিয়ে বলে। কিছু অনুমোদন বা পরিবর্তন করে না।</small><div id="s2st" style="white-space:pre-line;line-height:1.8;margin:8px 0;border:1px solid var(--b);border-radius:14px;padding:10px">হিসাব আনা হচ্ছে…</div><div id="s2an" style="white-space:pre-line;line-height:1.7;margin-bottom:8px"></div><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">${['আজ কোন কাজ আগে করব?','আজকের ব্যবসা কেমন?','কোথায় ঝুঁকি আছে?'].map(q=>`<button class="bt o s" onclick="s2Ask('${q}')">${q}</button>`).join('')}</div><input id="s2q" maxlength="300" placeholder="প্রশ্ন লিখুন"><button class="bt" style="width:100%" onclick="s2Ask()">জিজ্ঞাসা করুন</button>`);s2Ask('')};
 window.s2Ask=async q=>{const e=document.getElementById('s2q');if(q===undefined)q=(e.value||'').trim();const an=()=>document.getElementById('s2an');if(q&&an())an().textContent='ভাবছি…';
   try{const r=await api('/x',{op:'owner-ai',q});const st=document.getElementById('s2st');if(st)st.textContent=r.stats;if(an()&&q)an().textContent=r.a||'AI এখন উত্তর দিতে পারছে না। ওপরের হিসাবটি ঠিক আছে।'}catch(x){toast(x.message,'err');if(an())an().textContent=''}};
 const s2Fab=elx(`<button style="display:none;position:fixed;right:12px;bottom:88px;z-index:35;padding:11px 16px;border-radius:99px;border:2px solid #fff;background:linear-gradient(135deg,#6a5cf6,#0ea5e9);color:#fff;font:inherit;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.3)">✨ সহকারী</button>`);
 s2Fab.onclick=()=>s2Ai();document.body.appendChild(s2Fab);
-setInterval(()=>{const u=me&&me();s2Fab.style.display=u&&u.admin&&isOwner()&&tab==='dash'&&!$('#modal').classList.contains('on')?'':'none'},600);
+setInterval(()=>{const u=me&&me();s2Fab.style.display=u&&u.admin&&s2Own()&&tab==='dash'&&!$('#modal').classList.contains('on')?'':'none'},600);
 
-const s2Pk=window.perksCard;window.perksCard=()=>'<div class="cd"><button class="bt" style="width:100%;margin-bottom:8px" onclick="s2PushOn()">🔔 নতুন মেসেজের নোটিফিকেশন চালু করুন</button>'+(isOwner()?'<button class="bt o" style="width:100%;margin-bottom:8px" onclick="s2Cotp()">📧 গ্রাহকের নতুন ফোনে জিমেইল কোড</button><button class="bt o" style="width:100%;margin-bottom:8px" onclick="s2Dels()">🗑 অ্যাকাউন্ট মোছার আবেদন</button><button class="bt o" style="width:100%" onclick="s2Ai()">✨ আমার সহকারী</button>':'')+'</div>'+s2Pk();
+const s2Pk=window.perksCard;window.perksCard=()=>'<div class="cd"><button class="bt" style="width:100%;margin-bottom:8px" onclick="s2PushOn()">🔔 নতুন মেসেজের নোটিফিকেশন চালু করুন</button>'+(s2Own()?'<button class="bt o" style="width:100%;margin-bottom:8px" onclick="s2Cotp()">📧 গ্রাহকের নতুন ফোনে জিমেইল কোড</button><button class="bt o" style="width:100%;margin-bottom:8px" onclick="s2Dels()">🗑 অ্যাকাউন্ট মোছার আবেদন</button><button class="bt o" style="width:100%" onclick="s2Ai()">✨ আমার সহকারী</button>':'')+'</div>'+s2Pk();
 </script>
 </body></html>
