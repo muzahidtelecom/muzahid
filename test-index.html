@@ -4288,7 +4288,7 @@ document.head.appendChild(elx('<style>.bn>div{border-radius:20px!important;min-h
 // লগইন চাপার সাথে সাথে অপেক্ষার পর্দা
 {const lg0=login;login=async function(){
   if(document.getElementById('lgw'))return;
-  document.body.appendChild(elx('<div id="lgw" style="position:fixed;inset:0;z-index:99990;background:rgba(6,19,54,.88);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:700"><span class="spin" style="width:46px;height:46px;border-width:4px"></span>লগইন হচ্ছে, একটু অপেক্ষা করুন…</div>'));
+  document.body.appendChild(mzLoader());
   const end=()=>{clearInterval(iv);document.getElementById('lgw')?.remove()},t0=Date.now();
   let done=false;const iv=setInterval(()=>{if((done&&(!auth.currentUser||me()))||Date.now()-t0>25000)end()},150);
   try{return await lg0.apply(this,arguments)}finally{done=true}};}
@@ -4437,9 +4437,34 @@ const BOTDEF=[
 {q:'',k:'সালাম,হ্যালো,হাই,hello',a:'ওয়ালাইকুম আসসালাম! কীভাবে সাহায্য করতে পারি?',to:''},
 {q:'',k:'ধন্যবাদ,thanks,thank you',a:'আপনাকেও ধন্যবাদ। মুজাহিদ টেলিকমের সাথেই থাকুন।',to:''}];
 
+// তৈরি প্রশ্ন-উত্তর (অ্যাডমিন একই প্রশ্ন লিখলে তাঁরটাই দেখাবে)
+var MZQA=[
+{c:5,q:'মুজাহিদ টেলিকমের মালিক কে?',k:'মালিক,owner,প্রতিষ্ঠাতা,কে চালায়,পরিচালক,amdadul,আমদাদুল',a:'মুজাহিদ টেলিকমের মালিক ও পরিচালক Amdadul Hoque। তাঁর জন্ম বরিশাল বিভাগের ভোলা জেলার দ্বীপ উপজেলা মনপুরায়। বর্তমানে তিনি ঢাকা থেকে মুজাহিদ টেলিকম পরিচালনা করছেন। তিনি একজন বিশ্বস্ত ও ধার্মিক মানুষ, গ্রাহকের আমানত ও সন্তুষ্টিকে গুরুত্ব দেন।',to:''},
+{c:5,q:'আপনাদের ঠিকানা কোথায়?',k:'ঠিকানা,কোথা থেকে,অফিস কোথায়,মনপুরা,ভোলা',a:'মুজাহিদ টেলিকম বর্তমানে ঢাকা থেকে পরিচালিত হচ্ছে। মালিকের জন্মস্থান ভোলা জেলার মনপুরা। যেকোনো প্রয়োজনে হেল্পলাইন {help}।',to:''},
+{c:5,q:'সেবা কখন চালু থাকে?',k:'কত ঘন্টা,কত ঘণ্টা,কখন চালু,কখন খোলা,সেবার সময়,২৪ ঘন্টা,রাতে',a:'নামাজের সময় ছাড়া বাকি সব সময় আমাদের সেবা চালু থাকে।',to:''},
+{c:5,q:'মুজাহিদ টেলিকমকে কেন বিশ্বাস করব?',k:'বিশ্বাস,ভরসা,বিশ্বস্ত,আস্থা',a:'প্রতিটি লেনদেনের হিসাব আপনার অ্যাপে জমা থাকে, কেনাকাটায় আপনার গোপন পিন লাগে, আর টাকা যোগ ও রিচার্জ যাচাই করে সম্পন্ন করা হয়। বিশ্বাস ও আস্থাই আমাদের শক্তি।',to:'hist'},
+{c:4,q:'ভাউচার কার্ড কীভাবে কিনব?',k:'ভাউচার কীভাবে,ভাউচার কিভাবে',a:'এখানেই "ভাউচার কিনতে চাই" লিখুন। পরিমাণ ও মেয়াদ বেছে কনফার্ম করলে কার্ডের ছবি ও কোড সাথে সাথে পাবেন।',to:''},
+{c:4,q:'ভাউচার কোড কীভাবে ব্যবহার করব?',k:'ভাউচার ব্যবহার,রিডিম,redeem,ভাউচার কোড বসাব',a:'"রিওয়ার্ড" পাতায় ভাউচার কোডের ঘরে ১২ সংখ্যার কোড লিখে জমা দিন, টাকা ব্যালেন্সে যোগ হবে।',to:'rew'},
+{c:0,q:'টাকা যোগ করতে কতক্ষণ লাগে?',k:'কতক্ষণ,কত সময় লাগে,দেরি হচ্ছে কেন',a:'অ্যাডমিন যাচাই করে সম্পন্ন করেন, সাধারণত অল্প সময়েই হয়ে যায়। নামাজের সময় একটু দেরি হতে পারে। অবস্থা "Transactions" পাতায় দেখতে পাবেন।',to:'hist'},
+{c:2,q:'রিচার্জ ব্যর্থ হলে টাকা ফেরত পাব?',k:'ব্যর্থ,ফেইল,fail,টাকা ফেরত',a:'অর্ডার বাতিল বা ব্যর্থ হলে টাকা ব্যালেন্সে ফেরত আসে। "Transactions" পাতায় মিলিয়ে দেখুন, না পেলে আমাদের জানান।',to:'hist',ag:1},
+{c:3,q:'পিন ভুলে গেছি, কী করব?',k:'পিন ভুলে,পিন মনে নেই,forgot pin',a:'লগইন পাতার "পিন ভুলে গেছেন?" চাপুন এবং নির্দেশনা অনুযায়ী নতুন পিন নিন। পিন কাউকে বলবেন না।',to:''},
+{c:3,q:'অ্যাপ কীভাবে ফোনে ইনস্টল করব?',k:'ইনস্টল,install,ডাউনলোড,হোম স্ক্রিন',a:'ব্রাউজারের মেনু (☰ বা ⋮) থেকে "হোম স্ক্রিনে যোগ করুন" চাপুন।',to:''},
+{c:0,q:'রিচার্জ কত থেকে কত টাকা করা যায়?',k:'সর্বনিম্ন রিচার্জ,কত টাকা রিচার্জ,সর্বোচ্চ রিচার্জ',a:'একবারে ২০ থেকে ১০০০ টাকা মোবাইল রিচার্জ করতে পারবেন।',to:'topup'}];
+
+function mzLoader(){const logo=typeof LGC!=='undefined'?LGC:'';const d=document.createElement('div');d.id='lgw';
+d.innerHTML=`<div class="lw"><div class="lwo"><i class="r1"></i><i class="r2"></i><i class="r3"></i>${logo?`<img src="${logo}" alt="">`:''}<b class="d1"></b><b class="d2"></b><b class="d3"></b></div><div class="lwn">MUZAHID <em>TELECOM</em></div><div class="lwt"><span>🔐 নিরাপদে যুক্ত হচ্ছে…</span><span>📡 আপনার তথ্য আনা হচ্ছে…</span><span>✨ প্রায় হয়ে গেছে…</span></div><div class="lwb"><i></i></div><small>লগইন হচ্ছে, একটু অপেক্ষা করুন</small></div>`;
+if(!document.getElementById('lwcss')){const s=document.createElement('style');s.id='lwcss';s.textContent=`#lgw{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 38%,#173a9c,#071543 55%,#030818);color:#fff;animation:lwin .25s ease}
+.lw{text-align:center;padding:20px}.lwo{position:relative;width:190px;height:190px;margin:0 auto 22px}.lwo img{position:absolute;left:35px;top:35px;width:120px;height:120px;border-radius:50%;box-shadow:0 0 34px rgba(80,170,255,.75);animation:lwp 1.6s ease-in-out infinite}
+.lwo i{position:absolute;border-radius:50%;border:3px solid transparent}.lwo .r1{inset:22px;border-top-color:#ffd44d;border-right-color:#ffd44d;animation:lwr 1.1s linear infinite}.lwo .r2{inset:11px;border-left-color:#3dd5ff;border-bottom-color:#3dd5ff;animation:lwr 1.7s linear infinite reverse}.lwo .r3{inset:0;border-top-color:#ff4fa3;animation:lwr 2.4s linear infinite}
+.lwo b{position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-6px;border-radius:50%;animation:lwor 2.2s linear infinite}.lwo .d1{background:#ffd44d;box-shadow:0 0 14px #ffd44d}.lwo .d2{background:#3dd5ff;box-shadow:0 0 14px #3dd5ff;animation-delay:-.73s}.lwo .d3{background:#ff4fa3;box-shadow:0 0 14px #ff4fa3;animation-delay:-1.46s}
+.lwn{font-size:25px;font-weight:800;letter-spacing:1px}.lwn em{font-style:normal;color:#ffd44d}.lwt{position:relative;height:28px;margin:10px 0 14px;width:270px;max-width:80vw;display:inline-block}.lwt span{position:absolute;left:0;right:0;opacity:0;animation:lwtx 4.5s infinite;font-weight:600}.lwt span:nth-child(2){animation-delay:1.5s}.lwt span:nth-child(3){animation-delay:3s}
+.lwb{width:220px;height:7px;margin:0 auto 12px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}.lwb i{display:block;width:45%;height:100%;border-radius:9px;background:linear-gradient(90deg,#3dd5ff,#ffd44d,#ff4fa3);animation:lwbar 1.25s ease-in-out infinite}.lw small{opacity:.75;font-size:13px}
+@keyframes lwin{from{opacity:0}}@keyframes lwr{to{transform:rotate(360deg)}}@keyframes lwp{50%{transform:scale(1.07)}}@keyframes lwor{from{transform:rotate(0) translateX(95px) rotate(0)}to{transform:rotate(360deg) translateX(95px) rotate(-360deg)}}@keyframes lwtx{0%{opacity:0;transform:translateY(10px)}8%,28%{opacity:1;transform:none}36%,100%{opacity:0;transform:translateY(-10px)}}@keyframes lwbar{0%{margin-left:-45%}100%{margin-left:100%}}`;document.head.appendChild(s)}
+return d}
+
 // লাইভ চ্যাট সহকারী
 let cbLog=[],agent=false;
-const qa=()=>Array.isArray(S.cfg.botQA)&&S.cfg.botQA.length?S.cfg.botQA:BOTDEF;
+const qa=()=>{const L=Array.isArray(S.cfg.botQA)&&S.cfg.botQA.length?S.cfg.botQA:BOTDEF,have=new Set(L.map(x=>x.q));return[...L,...MZQA.filter(x=>!have.has(x.q))]};
 const norm=s=>String(s||'').toLowerCase().normalize('NFC').replace(/\s+/g,' ').trim();
 const hit=(t,k)=>String(k||'').split(/[,،]/).map(norm).filter(Boolean).reduce((m,x)=>t.includes(x)&&x.length>m?x.length:m,0);
 const real=v=>v&&!/X/i.test(v)?v:'';
@@ -4473,18 +4498,18 @@ function answer(q){if(/(আপনি|তুমি).{0,20}(মানুষ|রো
   if(off.length)best.a=`⚠ ${off.join(', ')} এ সেবা সাময়িক বন্ধ আছে।\n`+best.a;
   if(+S.cfg.mt)best.a='⚠ এখন রক্ষণাবেক্ষণের কাজ চলছে, কিছু সেবা বন্ধ থাকতে পারে।\n'+best.a;
   return best}
-const bub=c=>c.me?`<div class="cb me"><p>${esc(c.t)}</p><small>${fdt(c.d)}</small></div>`:`<div class="cb ot"><p>${esc(c.t).replace(/\n/g,'<br>')}</p>${c.go?`<div class="bq"><button onclick="mzDo('${c.go[0]}','${c.go[1]}',${+c.go[2]})">✅ ${{topup:'রিচার্জ',fund:'টাকা যোগ',xf:'ট্রান্সফার'}[c.go[0]]} করুন ›</button></div>`:''}${c.to||c.ag?`<div class="bq">${c.to?`<button onclick="go('${esc(c.to)}')">${esc(c.l)} ›</button>`:''}${c.ag?'<button onclick="botAgent()">👤 এজেন্টের সাথে কথা বলুন</button>':''}</div>`:''}</div>`;
+const bub=c=>c.v?vHtml(c):c.me?`<div class="cb me"><p>${esc(c.t)}</p><small>${fdt(c.d)}</small></div>`:`<div class="cb ot"><p>${esc(c.t).replace(/\n/g,'<br>')}</p>${c.go?`<div class="bq"><button onclick="mzDo('${c.go[0]}','${c.go[1]}',${+c.go[2]})">✅ ${{topup:'রিচার্জ',fund:'টাকা যোগ',xf:'ট্রান্সফার'}[c.go[0]]} করুন ›</button></div>`:''}${c.opts&&vf?`<div class="vopts">${c.opts.map(o=>`<button onclick="vPick('${o[1]}')">${o[0]}</button>`).join('')}</div>`:''}${c.to||c.ag?`<div class="bq">${c.to?`<button onclick="go('${esc(c.to)}')">${esc(c.l)} ›</button>`:''}${c.ag?'<button onclick="botAgent()">👤 এজেন্টের সাথে কথা বলুন</button>':''}</div>`:''}</div>`;
 let bCat=-1;
 const bChips=()=>{const L=qa(),cat=x=>x.c>=0&&x.c<BOTCAT.length?+x.c:BOTCAT.length,names=[...BOTCAT,'অন্যান্য'];
   const quick=['আমার ব্যালেন্স','অর্ডারের অবস্থা','চলতি অফার'].map(x=>`<button onclick="botSay('${x}')">${x}</button>`).join('');
   const tabs=names.map((n,k)=>L.some(x=>x.q&&cat(x)===k)?`<button class="${bCat===k?'on':''}" onclick="botCat(${k})">${n}</button>`:'').join('');
   const list=L.map((x,i)=>x.q&&cat(x)===bCat?`<button onclick="botSay(null,${i})"><span>${esc(x.q)}</span><i>›</i></button>`:'').join('');
-  return `<div class="bchips">${quick}</div><div class="bchips btabs">${tabs}</div>${list?`<div class="blist">${list}</div>`:''}`};
+  return `<div class="bchips">${quick}<button onclick="botSay('ভাউচার কিনতে চাই')">🎟 ভাউচার কিনুন</button>${agent?'':'<button onclick="botAgent()">👤 প্রতিনিধি</button>'}</div><div class="bchips btabs">${tabs}</div>${list?`<div class="blist">${list}</div>`:''}`};
 window.botCat=k=>{bCat=bCat===k?-1:k;mzMenuDraw()};
 let SID=Math.random().toString(36).slice(2,10),T0=Date.now();
 let mzMenu=0;
 const mzMenuDraw=()=>{const e=document.getElementById('mzmenu');if(e){e.innerHTML=mzMenu?bChips():'';e.hidden=!mzMenu}};
-const mzBtns=()=>{const e=document.getElementById('mzacts');if(e)e.innerHTML=+S.cfg.botOff?'':`<button onclick="mzToggle()">${mzMenu?'✕ বন্ধ করুন':'☰ প্রশ্ন বাছুন'}</button>${agent||staffLive()?'':'<button onclick="botAgent()">👤 এজেন্ট</button>'}`};
+const mzBtns=()=>{const e=document.getElementById('mzacts');if(e)e.innerHTML=+S.cfg.botOff?'':`<button onclick="mzToggle()">${mzMenu?'✕ বন্ধ করুন':'☰ প্রশ্ন বাছুন'}</button>`};
 window.mzToggle=()=>{mzMenu=mzMenu?0:1;mzMenuDraw();mzBtns()};
 const mzDown=()=>setTimeout(()=>window.scrollTo(0,document.documentElement.scrollHeight),30);
 const mzDraw=()=>{const e=document.getElementById('cm');if(e&&tab==='chat'){e.innerHTML=chList(me().p,0);mzDown()}mzBtns()};
@@ -4495,7 +4520,7 @@ const mzCl=chList;chList=function(p,adm){if(adm)return mzCl(p,adm);
   return L.sort((a,b)=>a.d-b.d).map(x=>x.h).join('')};
 const push=(...x)=>{const last=Math.max(0,...(S.chat||[]).map(m=>m.d),...cbLog.map(c=>c.d));let t=Math.max(Date.now(),last+1);x.forEach(c=>{if(!c.d)c.d=t++});cbLog=[...cbLog,...x].slice(-40);mzDraw()};
 const logBot=(q,a)=>{const u=me();if(u&&!u.admin)api('/x',{op:'botlog',q,a,sid:SID}).catch(()=>{})};
-const staffLive=()=>(S.chat||[]).some(m=>m.u==me().p&&m.f==='a'&&!m.bot&&Date.now()-m.d<6e5);
+const staffLive=()=>(S.chat||[]).some(m=>m.u==me().p&&m.f==='a'&&!m.bot&&Date.now()-m.d<18e4);
 const cs0=chSend;
 const toAdmin=t=>{let i=document.getElementById('ci'),tmp=null;
   if(!i){tmp=i=document.body.appendChild(elx('<input id="ci" hidden>'))}
@@ -4505,23 +4530,25 @@ const rep=r=>({t:r.a,to:r.to,l:r.l,ag:r.ag,go:r.go});
 // যা নিশ্চিতভাবে অ্যাপ থেকেই বলা যায় (কাজ সাজানো, বাটনের প্রশ্ন, ছোট প্রশ্ন)
 const sure=t=>{if(task(t))return task(t);const r=answer(t),n=norm(t);return r&&(n.length<=22||qa().some(x=>x.q&&norm(x.q)===n)||/মানুষ|রোবট|bot|human/i.test(n))?r:null};
 let aiBusy=false;
-async function handle(t){const r=sure(t);
+async function handle(t){if(vFlow(t))return;const r=sure(t);
   if(r){logBot(t,r.a);return push({me:1,t},rep(r))}
   if(aiBusy)return toast('একটু অপেক্ষা করুন, উত্তর আসছে');
   aiBusy=true;const who=me().p,mine={me:1,t},wait={t:'✍️ লিখছি…'},fwd=agent;push(mine,wait);
   if(fwd)toAdmin(t);
-  let a='';try{a=(await api('/x',{op:'ai',q:t,sid:SID,noq:fwd?1:0})).a||''}catch(e){}
+  let a='',g=0,vou=0;const h=cbLog.filter(c=>c!==mine&&c!==wait&&c.t&&!c.v).slice(-6).map(c=>({me:c.me?1:0,t:c.t.slice(0,200)}));
+  try{const r=await api('/x',{op:'ai',q:t,sid:SID,noq:fwd?1:0,h});a=r.a||'';g=r.ag||0;vou=r.vou||0}catch(e){}
   aiBusy=false;if(!me()||me().p!==who)return;cbLog=cbLog.filter(x=>x!==wait);
-  if(a)return push({t:a,ag:fwd?0:1});
+  if(vou){cbLog=cbLog.filter(x=>x!==mine);return vStart([mine],t)}
+  if(a)return push({t:a,ag:!fwd&&g?1:0});
   if(fwd){const k=answer(t),m=k?rep({...k,ag:0}):{t:'আপনার বার্তাটি প্রতিনিধির কাছে পৌঁছেছে। এই মুহূর্তে স্বয়ংক্রিয় উত্তর দেওয়া যাচ্ছে না, একটু অপেক্ষা করুন।'};logBot(t,m.t);return push(m)}
   const k=answer(t);if(k){logBot(t,k.a);return push(rep(k))}
   toAgent(t)}
 window.botSay=(text,i)=>{mzMenu=0;mzMenuDraw();if(i!==undefined){const x=qa()[i];if(!x)return;logBot(x.q,fill(x.a));return push({me:1,t:x.q},{t:fill(x.a),to:x.to,l:'এখানে যান',ag:x.ag})}handle(text)};
 chSend=function(){const i=document.getElementById('ci'),t=((i&&i.value)||chD||'').trim(),u=me();
-  if(u&&!u.admin&&t&&!chIm&&!staffLive()&&!+S.cfg.botOff){chD='';if(i){i.value='';i.style.height='auto'}mzMenu=0;mzMenuDraw();return handle(t)}
+  if(u&&!u.admin&&t&&!chIm&&(!staffLive()||vf||vIsBuy(t))&&!+S.cfg.botOff){chD='';if(i){i.value='';i.style.height='auto'}mzMenu=0;mzMenuDraw();return handle(t)}
   return cs0.apply(this,arguments)};
 window.botAgent=()=>{if(agent)return;agent=true;mzMenu=0;mzMenuDraw();toAdmin('আমি একজন প্রতিনিধির সাথে কথা বলতে চাই');push({me:1,t:'আমি একজন প্রতিনিধির সাথে কথা বলতে চাই'},{t:'প্রতিনিধিকে জানিয়েছি। উত্তর আসার আগ পর্যন্ত আমিও সাহায্য করছি, সমস্যাটি লিখুন।'})};
-const out2=out;out=function(){SID=Math.random().toString(36).slice(2,10);T0=Date.now();cbLog=[];agent=false;bCat=-1;mzMenu=0;return out2.apply(this,arguments)};
+const out2=out;out=function(){SID=Math.random().toString(36).slice(2,10);T0=Date.now();cbLog=[];agent=false;vf=null;bCat=-1;mzMenu=0;return out2.apply(this,arguments)};
 document.head.appendChild(elx(`<style>
 #mzmenu{max-height:42vh;overflow-y:auto;margin-bottom:8px;padding:6px;border:1px solid var(--b);border-radius:16px;background:var(--c)}#mzmenu[hidden]{display:none}#mzmenu .blist{margin-top:6px}
 #mzacts{display:flex;gap:8px;margin-bottom:6px}#mzacts button{padding:7px 14px;border-radius:99px;border:1.500px solid var(--p);background:var(--c);color:var(--t);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
@@ -4532,6 +4559,61 @@ document.head.appendChild(elx(`<style>
 .chw .bq{display:flex;flex-direction:column;gap:6px;margin-top:8px}.chw .bq button{padding:10px;border-radius:12px;border:1px solid var(--p);background:var(--c);color:var(--t);font:inherit;font-weight:700;cursor:pointer}
 .bchips{scroll-margin-bottom:170px;display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.bchips button{padding:9px 14px;border-radius:99px;border:1.500px solid var(--p);background:var(--c);color:var(--t);font:inherit;font-size:13.500px;font-weight:600;cursor:pointer}
 </style>`));
+
+// ===== লাইভ চ্যাটে ভাউচার কেনা =====
+function mzCard(v){return new Promise(res=>{const W=1600,H=533,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),FF='"Hind Siliguri","Noto Sans Bengali","Poppins",system-ui,sans-serif';const go=()=>{x.fillStyle='#0a1a52';x.fillRect(0,0,W,H);rr(x,10,10,W-20,H-20,24);x.fillStyle='#fff';x.fill();x.save();rr(x,10,10,W-20,H-20,24);x.clip();x.fillStyle='#0a1a52';for(let i=22;i<W;i+=34){x.beginPath();x.arc(i,10,7,0,7);x.arc(i,H-10,7,0,7);x.fill()}for(let j=22;j<H;j+=34){x.beginPath();x.arc(10,j,7,0,7);x.arc(W-10,j,7,0,7);x.fill()}x.restore();
+rr(x,30,30,W-60,H-60,18);let g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#f1f6ff');g.addColorStop(.38,'#dfeaff');g.addColorStop(.62,'#1b62e0');g.addColorStop(1,'#0a3aa8');x.fillStyle=g;x.fill();x.save();rr(x,30,30,W-60,H-60,18);x.clip();x.strokeStyle='#ffc928';x.lineWidth=26;x.beginPath();x.moveTo(30,H-120);x.bezierCurveTo(300,H-20,700,H-10,1000,H-40);x.stroke();x.beginPath();x.moveTo(1200,H-30);x.bezierCurveTo(1350,H-90,1500,H-170,W-30,H-250);x.stroke();x.lineWidth=14;x.beginPath();x.moveTo(30,110);x.bezierCurveTo(120,50,260,30,420,34);x.stroke();x.restore();
+x.beginPath();x.arc(190,H/2,150,0,7);x.fillStyle='#fff';x.fill();x.lineWidth=12;x.strokeStyle='#ffc928';x.stroke();x.beginPath();x.arc(190,H/2,138,0,7);x.lineWidth=6;x.strokeStyle='#1b62e0';x.stroke();
+const lg2=new Image();lg2.onload=()=>{x.save();x.beginPath();x.arc(190,H/2,132,0,7);x.clip();x.drawImage(lg2,58,H/2-132,264,264);x.restore();fin()};lg2.onerror=fin;const src=typeof LGM!=='undefined'?LGM:typeof LGC!=='undefined'?LGC:'';if(src)lg2.src=src;else fin();
+function fin(){rr(x,470,48,560,86,43);x.fillStyle='#ffd21f';x.fill();x.fillStyle='#0a1a52';rr(x,500,72,34,28,5);x.fill();x.beginPath();x.arc(517,70,11,Math.PI,0);x.lineWidth=6;x.strokeStyle='#0a1a52';x.stroke();x.font='700 46px '+FF;x.textBaseline='middle';x.fillText('গোপন ভাউচার কোড',552,93);
+rr(x,430,160,860,150,34);x.fillStyle='#0a1f5e';x.fill();x.lineWidth=7;x.strokeStyle='#f5b800';x.stroke();x.fillStyle='#fff';x.font='800 96px '+FF;x.textAlign='center';x.fillText(v.code,860,236);x.textAlign='left';
+x.font='600 30px '+FF;x.fillStyle='#0a1a52';x.fillText(('V'+String(v.sn||0).padStart(4,'0'))+(v.exp?'  ·  মেয়াদ: '+fdd(v.exp)+' পর্যন্ত':''),440,338);
+x.beginPath();x.arc(1450,230,120,0,7);let rg=x.createRadialGradient(1450,200,10,1450,230,120);rg.addColorStop(0,'#ff4b4b');rg.addColorStop(1,'#a40000');x.fillStyle=rg;x.fill();x.lineWidth=9;x.strokeStyle='#f5b800';x.stroke();x.textAlign='center';x.fillStyle='#fff';x.font='700 30px '+FF;x.fillText('রিচার্জ মূল্য',1450,160);x.fillStyle='#ffd21f';x.font='800 '+(String(v.amt).length>4?70:88)+'px '+FF;x.fillText(String(v.amt),1450,232);x.fillStyle='#fff';x.font='700 40px '+FF;x.fillText('টাকা',1450,296);x.textAlign='left';
+x.beginPath();x.arc(480,425,40,0,7);x.fillStyle='#0a1f5e';x.fill();x.font='38px sans-serif';x.fillStyle='#fff';x.textAlign='center';x.fillText('📞',480,427);x.textAlign='left';x.fillStyle='#0a1a52';x.font='800 58px '+FF;x.fillText(/X/i.test(S.cfg.help||'X')?'01754773893':String(S.cfg.help),540,428);
+rr(x,1000,370,420,92,46);x.fillStyle='#0a1f5e';x.fill();x.textAlign='center';x.fillStyle='#fff';x.font='700 30px '+FF;x.fillText('বিশ্বাস ও আস্থা',1210,404);x.fillStyle='#ffd21f';x.font='700 32px '+FF;x.fillText('আমাদের শক্তি',1210,440);x.textAlign='left';res(c)}};
+try{if(document.fonts&&document.fonts.load){Promise.race([document.fonts.load('700 40px "Hind Siliguri"'),new Promise(r=>setTimeout(r,800))]).then(go,go)}else go()}catch(e){go()}})}
+
+let vf=null;
+const vQ=s=>en(norm(s));
+const vIsBuy=t=>{const n=vQ(t);return /ভাউচার|ভাউচর|voucher|vaucher/.test(n)&&!/ব্যবহার|রিডিম|redeem|কীভাবে|কিভাবে|হয়নি|আসেনি|পাইনি|সমস্যা|ভুল|কাজ করে না/.test(n)&&(n.length<=16||/দাও|দেন|দিন|দিবেন|দিও|কিন|কেন[া ]|নিব|নিতে|নেব|চাই|লাগবে|বিক্রি|buy|need|want/.test(n))};
+const vTaka=a=>T(a);
+const vAsk=(t,btns)=>({t,opts:btns});
+const vStart=(mine,t)=>{const m=vQ(t||''),a=+((m.match(/(?:^|[^\d])(\d{2,4})(?!\d)\s*(?:টাকা|tk|taka|৳)/)||[])[1]||0);
+  const u=me();if(+u.loan>0){vf=null;return push(...mine,{t:'দুঃখিত, লোন বাকি থাকলে ভাউচার কেনা যায় না। আগে লোনটি শোধ করুন, তারপর আমি সাথে সাথে ভাউচার দিয়ে দেব।'})}
+  vf={step:'amt'};if(a)return vAmt(mine,a);
+  push(...mine,vAsk('🎟 অবশ্যই! কত টাকার ভাউচার চাচ্ছেন?\nভাউচারের মূল্য আপনার মূল ব্যালেন্স ('+vTaka(u.bal||0)+') থেকে কেটে নেওয়া হবে।',[['৳২০','20'],['৳৫০','50'],['৳১০০','100'],['৳২০০','200'],['৳৫০০','500'],['✕ থাক','বাতিল']]))};
+const vAmt=(mine,a)=>{const u=me();
+  if(a<10||a>5000)return push(...mine,{t:'১০ থেকে ৫,০০০ টাকার মধ্যে যেকোনো পরিমাণ লিখুন।'});
+  if(a>+u.bal){vf=null;return push(...mine,{t:'আপনার ব্যালেন্স '+vTaka(u.bal||0)+', তাই '+vTaka(a)+' ভাউচার এখন নেওয়া যাচ্ছে না। টাকা যোগ করে আবার বলুন।',to:'fund',l:'টাকা যোগ করুন'})}
+  vf={step:'days',a};push(...mine,vAsk('চমৎকার, '+vTaka(a)+' ভাউচার। কত দিন মেয়াদের ভাউচার চান?',[['৭ দিন','7 দিন'],['৩০ দিন','30 দিন'],['৯০ দিন','90 দিন'],['১৮০ দিন','180 দিন'],['✕ থাক','বাতিল']]))};
+const vDays=(mine,d)=>{if(d<1||d>365)return push(...mine,{t:'১ থেকে ৩৬৫ দিনের মধ্যে মেয়াদ লিখুন।'});
+  vf={step:'ok',a:vf.a,d};push(...mine,vAsk('মিলিয়ে নিন 👇\n🎟 ভাউচার: '+vTaka(vf.a)+'\n⏳ মেয়াদ: '+d+' দিন\n💳 ব্যালেন্স থেকে কাটবে: '+vTaka(vf.a)+'\n\nআপনি কি কনফার্ম করছেন?',[['✅ হ্যাঁ, কনফার্ম','কনফার্ম'],['✕ না, থাক','বাতিল']]))};
+const vBuy=()=>{const o=vf;if(!o||o.step!=='ok')return;
+  ask('৳'+o.a+' ভাউচার কিনবেন<br><small>মেয়াদ '+o.d+' দিন · ব্যালেন্স থেকে কাটবে</small>',async()=>{
+    if(vf!==o)return;vf={step:'busy'};const who=me().p,wait={t:'⏳ আপনার ভাউচার তৈরি হচ্ছে…'};push(wait);
+    let r=null,err='';try{r=await api('/vbuy',{amount:o.a,days:o.d})}catch(e){err=e.message||'হয়নি'}
+    if(!me()||me().p!==who)return;cbLog=cbLog.filter(x=>x!==wait);vf=null;
+    if(!r||!r.v)return push({t:'দুঃখিত, ভাউচার দেওয়া যায়নি: '+(err||'আবার চেষ্টা করুন')});
+    const v=r.v;let img='';try{img=(await mzCard(v)).toDataURL('image/png')}catch(e){}
+    logBot('ভাউচার কিনলেন','🎟 ৳'+v.amt+' ভাউচার দেওয়া হয়েছে (কোড …'+v.code.slice(-4)+', মেয়াদ '+o.d+' দিন)');
+    push({t:'🎉 ধন্যবাদ! আপনার ভাউচার প্রস্তুত। কোডটি গোপন রাখুন, যার হাতে যাবে সে-ই ব্যবহার করতে পারবে। কোডটি "Transactions" পাতাতেও জমা থাকল।',v,img})},false)};
+// ভাউচার কথোপকথনের ভেতরে থাকলে true
+function vFlow(t){const n=vQ(t),mine=[{me:1,t}],d=+((n.match(/\d+/)||[])[0]||0);
+  if(vf&&vf.step==='busy'){toast('একটু অপেক্ষা করুন');return true}
+  if(vf){
+    if(/^(✕ )?(না|নাহ|বাতিল|থাক|cancel|no)([ ,।]|$)/.test(n)){vf=null;push(...mine,{t:'ঠিক আছে, বাতিল করলাম। কোনো টাকা কাটা হয়নি। আর কিছু লাগলে বলুন।'});return true}
+    if(vf.step==='amt'&&d){vAmt(mine,d);return true}
+    if(vf.step==='days'&&d){vDays(mine,/মাস|month/.test(n)?d*30:/বছর|year/.test(n)?d*365:d);return true}
+    if(vf.step==='ok'&&/^(হ্যাঁ|হ্যা|জি|জ্বি|yes|ok|কনফার্ম|confirm|ঠিক আছে)/.test(n)){push(...mine);vBuy();return true}
+    vf=null}
+  if(vIsBuy(t)){vStart(mine,t);return true}
+  return false}
+window.vPick=x=>window.botSay(x);
+const vCardOf=v=>{const c=String(v).replace(/(.{4})(?=.)/g,'$1 ');return c};
+window.vCopyC=c=>copyTxt(c);
+window.vSave=(i)=>{const c=cbLog.find(x=>x.v&&x.v.code===i);if(!c||!c.img)return;const a=document.createElement('a');a.href=c.img;a.download='voucher-'+c.v.amt+'tk.png';document.body.appendChild(a);a.click();a.remove();toast('✓ ছবি সেভ হয়েছে','ok')};
+const vHtml=c=>`<div class="cb ot vcb"><p>${esc(c.t)}</p>${c.img?`<img src="${c.img}" alt="ভাউচার কার্ড">`:''}<div class="vno">${esc(vCardOf(c.v.code))}</div><div class="bq"><button onclick="vCopyC('${esc(c.v.code)}')">📋 কোড কপি করুন</button>${c.img?`<button onclick="vSave('${esc(c.v.code)}')">⬇ ছবি সেভ করুন</button>`:''}</div></div>`;
+document.head.appendChild(elx('<style>.chw .vopts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chw .vopts button{flex:1 0 28%;padding:11px 10px;border-radius:14px;border:1.5px solid var(--p);background:var(--c);color:var(--t);font:inherit;font-weight:800;cursor:pointer}.chw .vopts button:active{transform:scale(.95)}.chw .vcb{max-width:100%;width:100%;box-sizing:border-box}.vcb img{width:100%;border-radius:12px;margin-top:8px;display:block}.vcb .vno{margin-top:8px;text-align:center;font-weight:800;font-size:22px;letter-spacing:2px;user-select:all}</style>'));
 
 // চ্যাটের ফাইল দেখা (গ্রাহক ও অ্যাডমিন দুই জায়গায়)
 const mzCache=new Map(),mzWait=new Set();
@@ -4697,6 +4779,35 @@ button,.ql,.sv{transition:transform .12s ease,filter .12s ease}button:active,.ql
 #modal.on>*{animation:s2up .22s ease-out}@keyframes s2up{from{opacity:0;transform:translateY(16px)}}
 @media(prefers-reduced-motion:reduce){#modal.on>*{animation:none}button,.ql,.sv{transition:none}}
 </style>`));
+
+// ===== গ্রাহক: লগইন পাতা ঠিক করা, পিনের বক্স, লোগোর ঝলক =====
+{const a0=ask;ask=function(){const r=a0.apply(this,arguments);try{const m=document.getElementById('modal'),p=m&&m.querySelector('.pinl');
+  if(p&&LANG==='en'){p.textContent='🔒 Enter your '+pinLen()+'-digit PIN';const c=m.querySelector('.bt.bc');if(c)c.lastChild.textContent=' Cancel'}}catch(e){}return r}}
+document.head.appendChild(elx(`<style>
+.lg.nu.d1,.lg.nu.d2,.lg.nu.d3{display:block!important;grid-template-columns:none!important;gap:0!important}
+.lg.nu{width:100%;max-width:520px;margin-left:auto;margin-right:auto}.lg.nu .nuc{width:auto}
+.ask .at{color:#fff!important;font-size:21px!important;font-weight:800!important;line-height:1.45;text-shadow:0 2px 8px rgba(0,0,0,.45)}
+.ask .at small{display:inline-block;margin-top:4px;font-size:15px;font-weight:700;color:#ffe27a!important;opacity:1}
+.ask .pinl{color:#ffe27a!important;font-size:17px!important;font-weight:800}
+.ask .pd{border-color:#6cc8ff!important;background:rgba(255,255,255,.12)!important}.ask .pd:focus{border-color:#ffd44d!important;box-shadow:0 0 0 3px rgba(255,212,77,.35),0 0 14px #ffd44d!important}
+.ask .bt.bc,.ask .bt.bk{font-size:19px!important;font-weight:800!important;min-height:58px!important;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.ask .bt.bc{background:linear-gradient(180deg,#ff6b81,#c81e48)!important;border-color:#ff9bab!important;color:#fff!important}
+.ask .bt.bk{position:relative;overflow:hidden;background:linear-gradient(180deg,#34d97b,#0b8f4d)!important;border-color:#8dffc0!important;box-shadow:0 0 20px rgba(52,217,123,.65)!important;color:#fff!important}
+/* সব লোগো বাটনে সবসময় ঝলক */
+.sg .sv,.nug[data-x]>div,.cts .ct>i,.hact .ib,.ch.hs>span,.brand,.nv button .ni,.ask .bt.bk,.wb,.dcard{position:relative}
+.sg .sv,.nug[data-x]>div,.cts .ct>i,.hact .ib,.ch.hs>span,.nv button .ni{overflow:hidden}
+.sg .sv,.nug[data-x]>div{border-radius:18px}
+.sg .sv::after,.nug[data-x]>div::after,.cts .ct>i::after,.hact .ib::after,.ch.hs>span::after,.nv button .ni::after,.ask .bt.bk::after{content:"";position:absolute;top:-10%;bottom:-10%;left:-90%;width:55%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent);animation:mzall 2.8s ease-in-out infinite;pointer-events:none}
+.sg .sv:nth-child(2n)::after,.nug[data-x]>div:nth-child(2n)::after,.cts .ct:nth-child(2n)>i::after,.ch.hs>span:nth-child(2n)::after,.nv button:nth-child(2n) .ni::after{animation-delay:.35s}
+.sg .sv:nth-child(3n)::after,.nug[data-x]>div:nth-child(3n)::after,.ch.hs>span:nth-child(3n)::after,.nv button:nth-child(3n) .ni::after{animation-delay:.7s}
+@keyframes mzall{0%,35%{left:-90%}75%,100%{left:140%}}
+.sg .sv img,.nug[data-x] img,.ql img,.brand img,.cts .ct>i,.hact .ib{animation:mzglow 2.8s ease-in-out infinite}
+@keyframes mzglow{0%,35%,85%,100%{filter:brightness(1)}60%{filter:brightness(1.22) drop-shadow(0 0 8px rgba(255,215,80,.85))}}
+</style>`));
+
+// পিন বক্সে যা লেখা হলো তা টাকা কাটার অনুরোধের সাথে সার্ভারে যায় (কোথাও জমা থাকে না)
+{let pin='',at=0;const a1=ask;ask=function(){const r=a1.apply(this,arguments);try{const b=document.getElementById('okb');if(b){const f=b.onclick;b.onclick=function(){pin=document.getElementById('pn').value;at=Date.now();return f.apply(this,arguments)}}}catch(e){}return r};
+const api1=api;api=function(path,body){if(['/order','/pack','/bill','/xfer','/vbuy','/requp'].includes(path)&&pin&&Date.now()-at<6e4){body={...body,pin};pin=''}return api1.call(this,path,body)}}
 </script>
 <style id="v29">
 .bn>div{min-height:108px!important;padding-top:12px!important;padding-bottom:12px!important}

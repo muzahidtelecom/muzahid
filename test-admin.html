@@ -1659,7 +1659,7 @@ const toReq=d=>{const o=d.data();return{id:o.d,fid:d.id,uid:o.uid,p:o.phone,type
 let leds=[],chat=[],tix=[],resets=[],ph={},udAll={},pinIn="",cfgSrv={};
 function marks(){
   for(const c of S.coupons||[]) c.used=used.filter(x=>x.kind==="c"&&x.code===c.code).map(x=>x.phone);
-  for(const v of S.vouchers||[]){const x=used.find(x=>x.kind==="v"&&x.code===v.code);v.used=x?x.phone:"";if(x)v.ud=x.d}
+  for(const v of S.vouchers||[]){const x=used.find(x=>x.kind==="v"&&x.code===v.code);v.used=x?x.phone:"";if(x)v.ud=x.d;const z=used.find(x=>x.kind==="s"&&x.code===v.code);v.sold=z?z.phone:""}
 }
 // কুপন ও ভাউচার কোড গোপন জায়গায় থাকে, গ্রাহক পড়তে পারে না
 const SECRET={coupons:x=>({code:x.code,amt:x.amt}),vouchers:x=>({id:x.id,code:x.code,amt:x.amt,d:x.d,sn:x.sn,exp:x.exp||0})};
@@ -2028,7 +2028,7 @@ window.bulkSave=()=>{if(!need(['order']))return;const L=Object.values(S.shop||[]
 // লগইন চাপার সাথে সাথে অপেক্ষার পর্দা
 {const lg0=login;login=async function(){
   if(document.getElementById('lgw'))return;
-  document.body.appendChild(elx('<div id="lgw" style="position:fixed;inset:0;z-index:99990;background:rgba(6,19,54,.88);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:700"><span class="spin" style="width:46px;height:46px;border-width:4px"></span>লগইন হচ্ছে, একটু অপেক্ষা করুন…</div>'));
+  document.body.appendChild(mzLoader());
   const end=()=>{clearInterval(iv);document.getElementById('lgw')?.remove()},t0=Date.now();
   let done=false;const iv=setInterval(()=>{if((done&&(!auth.currentUser||me()))||Date.now()-t0>25000)end()},150);
   try{return await lg0.apply(this,arguments)}finally{done=true}};}
@@ -2069,6 +2069,31 @@ const BOTDEF=[
 {q:'',k:'সালাম,হ্যালো,হাই,hello',a:'ওয়ালাইকুম আসসালাম! কীভাবে সাহায্য করতে পারি?',to:''},
 {q:'',k:'ধন্যবাদ,thanks,thank you',a:'আপনাকেও ধন্যবাদ। মুজাহিদ টেলিকমের সাথেই থাকুন।',to:''}];
 
+// তৈরি প্রশ্ন-উত্তর (অ্যাডমিন একই প্রশ্ন লিখলে তাঁরটাই দেখাবে)
+var MZQA=[
+{c:5,q:'মুজাহিদ টেলিকমের মালিক কে?',k:'মালিক,owner,প্রতিষ্ঠাতা,কে চালায়,পরিচালক,amdadul,আমদাদুল',a:'মুজাহিদ টেলিকমের মালিক ও পরিচালক Amdadul Hoque। তাঁর জন্ম বরিশাল বিভাগের ভোলা জেলার দ্বীপ উপজেলা মনপুরায়। বর্তমানে তিনি ঢাকা থেকে মুজাহিদ টেলিকম পরিচালনা করছেন। তিনি একজন বিশ্বস্ত ও ধার্মিক মানুষ, গ্রাহকের আমানত ও সন্তুষ্টিকে গুরুত্ব দেন।',to:''},
+{c:5,q:'আপনাদের ঠিকানা কোথায়?',k:'ঠিকানা,কোথা থেকে,অফিস কোথায়,মনপুরা,ভোলা',a:'মুজাহিদ টেলিকম বর্তমানে ঢাকা থেকে পরিচালিত হচ্ছে। মালিকের জন্মস্থান ভোলা জেলার মনপুরা। যেকোনো প্রয়োজনে হেল্পলাইন {help}।',to:''},
+{c:5,q:'সেবা কখন চালু থাকে?',k:'কত ঘন্টা,কত ঘণ্টা,কখন চালু,কখন খোলা,সেবার সময়,২৪ ঘন্টা,রাতে',a:'নামাজের সময় ছাড়া বাকি সব সময় আমাদের সেবা চালু থাকে।',to:''},
+{c:5,q:'মুজাহিদ টেলিকমকে কেন বিশ্বাস করব?',k:'বিশ্বাস,ভরসা,বিশ্বস্ত,আস্থা',a:'প্রতিটি লেনদেনের হিসাব আপনার অ্যাপে জমা থাকে, কেনাকাটায় আপনার গোপন পিন লাগে, আর টাকা যোগ ও রিচার্জ যাচাই করে সম্পন্ন করা হয়। বিশ্বাস ও আস্থাই আমাদের শক্তি।',to:'hist'},
+{c:4,q:'ভাউচার কার্ড কীভাবে কিনব?',k:'ভাউচার কীভাবে,ভাউচার কিভাবে',a:'এখানেই "ভাউচার কিনতে চাই" লিখুন। পরিমাণ ও মেয়াদ বেছে কনফার্ম করলে কার্ডের ছবি ও কোড সাথে সাথে পাবেন।',to:''},
+{c:4,q:'ভাউচার কোড কীভাবে ব্যবহার করব?',k:'ভাউচার ব্যবহার,রিডিম,redeem,ভাউচার কোড বসাব',a:'"রিওয়ার্ড" পাতায় ভাউচার কোডের ঘরে ১২ সংখ্যার কোড লিখে জমা দিন, টাকা ব্যালেন্সে যোগ হবে।',to:'rew'},
+{c:0,q:'টাকা যোগ করতে কতক্ষণ লাগে?',k:'কতক্ষণ,কত সময় লাগে,দেরি হচ্ছে কেন',a:'অ্যাডমিন যাচাই করে সম্পন্ন করেন, সাধারণত অল্প সময়েই হয়ে যায়। নামাজের সময় একটু দেরি হতে পারে। অবস্থা "Transactions" পাতায় দেখতে পাবেন।',to:'hist'},
+{c:2,q:'রিচার্জ ব্যর্থ হলে টাকা ফেরত পাব?',k:'ব্যর্থ,ফেইল,fail,টাকা ফেরত',a:'অর্ডার বাতিল বা ব্যর্থ হলে টাকা ব্যালেন্সে ফেরত আসে। "Transactions" পাতায় মিলিয়ে দেখুন, না পেলে আমাদের জানান।',to:'hist',ag:1},
+{c:3,q:'পিন ভুলে গেছি, কী করব?',k:'পিন ভুলে,পিন মনে নেই,forgot pin',a:'লগইন পাতার "পিন ভুলে গেছেন?" চাপুন এবং নির্দেশনা অনুযায়ী নতুন পিন নিন। পিন কাউকে বলবেন না।',to:''},
+{c:3,q:'অ্যাপ কীভাবে ফোনে ইনস্টল করব?',k:'ইনস্টল,install,ডাউনলোড,হোম স্ক্রিন',a:'ব্রাউজারের মেনু (☰ বা ⋮) থেকে "হোম স্ক্রিনে যোগ করুন" চাপুন।',to:''},
+{c:0,q:'রিচার্জ কত থেকে কত টাকা করা যায়?',k:'সর্বনিম্ন রিচার্জ,কত টাকা রিচার্জ,সর্বোচ্চ রিচার্জ',a:'একবারে ২০ থেকে ১০০০ টাকা মোবাইল রিচার্জ করতে পারবেন।',to:'topup'}];
+
+function mzLoader(){const logo=typeof LGC!=='undefined'?LGC:'';const d=document.createElement('div');d.id='lgw';
+d.innerHTML=`<div class="lw"><div class="lwo"><i class="r1"></i><i class="r2"></i><i class="r3"></i>${logo?`<img src="${logo}" alt="">`:''}<b class="d1"></b><b class="d2"></b><b class="d3"></b></div><div class="lwn">MUZAHID <em>TELECOM</em></div><div class="lwt"><span>🔐 নিরাপদে যুক্ত হচ্ছে…</span><span>📡 আপনার তথ্য আনা হচ্ছে…</span><span>✨ প্রায় হয়ে গেছে…</span></div><div class="lwb"><i></i></div><small>লগইন হচ্ছে, একটু অপেক্ষা করুন</small></div>`;
+if(!document.getElementById('lwcss')){const s=document.createElement('style');s.id='lwcss';s.textContent=`#lgw{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 38%,#173a9c,#071543 55%,#030818);color:#fff;animation:lwin .25s ease}
+.lw{text-align:center;padding:20px}.lwo{position:relative;width:190px;height:190px;margin:0 auto 22px}.lwo img{position:absolute;left:35px;top:35px;width:120px;height:120px;border-radius:50%;box-shadow:0 0 34px rgba(80,170,255,.75);animation:lwp 1.6s ease-in-out infinite}
+.lwo i{position:absolute;border-radius:50%;border:3px solid transparent}.lwo .r1{inset:22px;border-top-color:#ffd44d;border-right-color:#ffd44d;animation:lwr 1.1s linear infinite}.lwo .r2{inset:11px;border-left-color:#3dd5ff;border-bottom-color:#3dd5ff;animation:lwr 1.7s linear infinite reverse}.lwo .r3{inset:0;border-top-color:#ff4fa3;animation:lwr 2.4s linear infinite}
+.lwo b{position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-6px;border-radius:50%;animation:lwor 2.2s linear infinite}.lwo .d1{background:#ffd44d;box-shadow:0 0 14px #ffd44d}.lwo .d2{background:#3dd5ff;box-shadow:0 0 14px #3dd5ff;animation-delay:-.73s}.lwo .d3{background:#ff4fa3;box-shadow:0 0 14px #ff4fa3;animation-delay:-1.46s}
+.lwn{font-size:25px;font-weight:800;letter-spacing:1px}.lwn em{font-style:normal;color:#ffd44d}.lwt{position:relative;height:28px;margin:10px 0 14px;width:270px;max-width:80vw;display:inline-block}.lwt span{position:absolute;left:0;right:0;opacity:0;animation:lwtx 4.5s infinite;font-weight:600}.lwt span:nth-child(2){animation-delay:1.5s}.lwt span:nth-child(3){animation-delay:3s}
+.lwb{width:220px;height:7px;margin:0 auto 12px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}.lwb i{display:block;width:45%;height:100%;border-radius:9px;background:linear-gradient(90deg,#3dd5ff,#ffd44d,#ff4fa3);animation:lwbar 1.25s ease-in-out infinite}.lw small{opacity:.75;font-size:13px}
+@keyframes lwin{from{opacity:0}}@keyframes lwr{to{transform:rotate(360deg)}}@keyframes lwp{50%{transform:scale(1.07)}}@keyframes lwor{from{transform:rotate(0) translateX(95px) rotate(0)}to{transform:rotate(360deg) translateX(95px) rotate(-360deg)}}@keyframes lwtx{0%{opacity:0;transform:translateY(10px)}8%,28%{opacity:1;transform:none}36%,100%{opacity:0;transform:translateY(-10px)}}@keyframes lwbar{0%{margin-left:-45%}100%{margin-left:100%}}`;document.head.appendChild(s)}
+return d}
+
 // অটো চ্যাট বট সম্পাদনা
 const qaA=()=>Array.isArray(S.cfg.botQA)&&S.cfg.botQA.length?S.cfg.botQA:BOTDEF;
 window.botEdit=()=>{if(!need([]))return;sheet(`<b>🤖 অটো চ্যাট বট</b>
@@ -2098,8 +2123,8 @@ const mzFile=(uid,f)=>{const url=mzCache.get(uid+'/'+f.id),show=url&&mzMedia(f,u
   return `<div class="mzf" data-f="${f.id}">${show||''}<button onclick="mzOpen('${uid}','${f.id}',1)"><i>${mzImg(f.t)?'🖼':mzVid(f.t)?'🎬':mzAud(f.t)?'🎵':'📄'}</i><span>${esc(f.n)}<small>${mzSize(+f.s||0)}</small></span><b>${url?'⬇':mzImg(f.t)||mzVid(f.t)?'দেখুন':'নামান'}</b></button></div>`};
 chBubble=function(m,adm){const mine=adm?m.f=='a':m.f=='u',L=mzList(m);
   if(L.length)setTimeout(()=>L.filter(f=>mzImg(f.t)&&+f.s<2e6).forEach(f=>mzOpen(m.uid,f.id,0)),0);
-  const tag=m.bot?(m.f=='u'?'বটকে জিজ্ঞাসা':m.bot==2?'✨ AI-এর উত্তর':'🤖 বটের উত্তর'):'';
-  return `<div class="cb ${mine?'me':'ot'}${m.bot?' mzbot':''}">${tag?`<em class="mztag">${tag}</em>`:''}${m.img&&imgOK(m.img)?`<img src="${m.img}" alt="ছবি" loading="lazy" onclick="chView(${m.id})">`:''}${L.map(f=>mzFile(m.uid,f)).join('')}${m.t?`<p>${esc(m.t)}</p>`:''}<small>${fdt(m.d)}${mine&&m.r&&!m.bot?' · দেখা হয়েছে':''}</small>${adm&&m.fid?`<button class="mzdel" onclick="mzDelOne('${esc(m.fid)}')">🗑 মুছুন</button>`:''}</div>`};
+  const tag=adm&&m.bot?(m.f=='u'?'বটকে জিজ্ঞাসা':m.bot==2?'✨ AI-এর উত্তর':'🤖 বটের উত্তর'):'';
+  return `<div class="cb ${mine?'me':'ot'}${adm&&m.bot?' mzbot':''}">${tag?`<em class="mztag">${tag}</em>`:''}${m.img&&imgOK(m.img)?`<img src="${m.img}" alt="ছবি" loading="lazy" onclick="chView(${m.id})">`:''}${L.map(f=>mzFile(m.uid,f)).join('')}${m.t?`<p>${esc(m.t)}</p>`:''}<small>${fdt(m.d)}${mine&&m.r&&!m.bot?' · দেখা হয়েছে':''}</small>${adm&&m.fid?`<button class="mzdel" onclick="mzDelOne('${esc(m.fid)}')">🗑 মুছুন</button>`:''}</div>`};
 window.mzShow=url=>mdl(`<img src="${url}" alt="ছবি" style="width:100%;border-radius:12px;margin-top:8px"><a class="bt" style="display:flex;justify-content:center;text-decoration:none;color:#fff;margin-top:10px" href="${url}" download="chat.jpg">⬇ ডাউনলোড</a>`);
 window.mzOpen=async(uid,id,tap)=>{const k=uid+'/'+id,m=(S.chat||[]).find(x=>x.uid===uid&&mzList(x).some(f=>f.id===id));if(!m)return;const f=mzList(m).find(x=>x.id===id);
   const paint=()=>document.querySelectorAll(`.mzf[data-f="${id}"]`).forEach(e=>e.outerHTML=mzFile(uid,f));
@@ -2191,5 +2216,58 @@ s2Fab.onclick=()=>s2Ai();document.body.appendChild(s2Fab);
 setInterval(()=>{const u=me&&me();s2Fab.style.display=u&&u.admin&&s2Own()&&tab==='dash'&&!$('#modal').classList.contains('on')?'':'none'},600);
 
 const s2Pk=window.perksCard;window.perksCard=()=>'<div class="cd"><button class="bt" style="width:100%;margin-bottom:8px" onclick="s2PushOn()">🔔 নতুন মেসেজের নোটিফিকেশন চালু করুন</button>'+(s2Own()?'<button class="bt o" style="width:100%;margin-bottom:8px" onclick="s2Cotp()">📧 গ্রাহকের নতুন ফোনে জিমেইল কোড</button><button class="bt o" style="width:100%;margin-bottom:8px" onclick="s2Dels()">🗑 অ্যাকাউন্ট মোছার আবেদন</button><button class="bt o" style="width:100%" onclick="s2Ai()">✨ আমার সহকারী</button>':'')+'</div>'+s2Pk();
+
+// ===== অ্যাডমিন: নতুন লগইন পেজ, সাজানো মেনু ও খোঁজার ঘর, বিক্রি হওয়া ভাউচার =====
+const S3G=[['⚡ প্রতিদিনের কাজ',['ct','sp','nt','pn']],['🏷 দাম ও বিক্রি',['vc','cp','sh','bl','gw']],['🎨 সাজ ও অফার',['bn','rw','pr']],['🛠 নিয়ন্ত্রণ ও হিসাব',['set','rp','ad','fq','lg','sc']]];
+// খোঁজার তালিকা: [যা লিখলে পাওয়া যাবে, পাতা, পাতার ভেতরের শিরোনাম]
+const S3I=[['বিকাশ নগদ রকেট নাম্বার নম্বর পেমেন্ট সেটিংস bkash nagad','set','পেমেন্ট ও সেটিংস'],['বট চালু লাইভ চ্যাট সেটিং এআই ai কী gemini জেমিনি','set','🤖 লাইভ চ্যাট'],['হেল্পলাইন যোগাযোগ whatsapp imo telegram','set','যোগাযোগ'],['লগইন পেজ ডিজাইন থিম','set','লগইন ও অ্যাকাউন্ট'],['লোন কমিশন রিওয়ার্ড','set','লোন, কমিশন'],['লেভেল','set','৭ লেভেল'],['জন্মদিন উপহার','set','জন্মদিনের'],['রিসেলার ফি','set','রিসেলার'],['লাভ ব্যবসার টুল প্রফিট','set','ব্যবসার টুল'],['সীমা রিমাইন্ডার দৈনিক লিমিট','set','সীমা ও'],['নোটিশ সময়','set','সময় ঠিক'],
+ ['ক্যাশব্যাক রিচার্জ','pr','ক্যাশব্যাক'],['ডিপোজিট বোনাস','pr','ডিপোজিট বোনাস'],['পয়েন্ট','pr','পয়েন্ট ব্যবস্থা'],['রেফার রেফারেল','pr','রেফারেল'],['ওয়েলকাম বোনাস','pr','ওয়েলকাম'],['অটো পেমেন্ট emonpay','gw','অটো পেমেন্ট'],['ব্যানার ছবি ফেস্টুন','bn',''],['কুপন কোড','cp',''],['ভাউচার কার্ড কোড','vc',''],['ঘোষণা স্ক্রলিং','nt',''],['পুশ নোটিফিকেশন ফোনে পাঠান','pn',''],['মেসেজ চ্যাট গ্রাহক','ct',''],['চেক-ইন স্পিন স্ক্র্যাচ','rw',''],['শপ প্রোডাক্ট পণ্য','sh',''],['বিল চার্জ কোম্পানি','bl',''],['রিপোর্ট হিসাব আয় বিক্রি excel','rp',''],['ব্যাকআপ','rp','ব্যাকআপ'],['টিকিট অভিযোগ সাপোর্ট','sp',''],['প্রশ্ন উত্তর faq','fq',''],['অ্যাডমিন রোল কর্মচারী','ad',''],['লগ অ্যাক্টিভিটি','lg',''],['পিন পরিবর্তন পাসওয়ার্ড','sc','পিন পরিবর্তন'],['রিকভারি শব্দ','sc','রিকভারি'],['রিসেট ডেটা মোছা','sc','ডেটা রিসেট'],['সেশন ডিভাইস','sc','সেশন']];
+window.s3Go=(k,h)=>{ms=k;mso=1;tab='more';render();window.scrollTo(0,0);if(h)setTimeout(()=>{const e=[...document.querySelectorAll('#app .cd b,#app .cd h3,#app h2')].find(x=>x.textContent.includes(h));if(e){const c=e.closest('.cd')||e;c.scrollIntoView({block:'start',behavior:'smooth'});c.classList.add('s3hi');setTimeout(()=>c.classList.remove('s3hi'),2600)}},250)};
+let s3q='';
+window.s3Find=v=>{s3q=v;const q=v.trim().toLowerCase(),box=document.getElementById('s3r'),gr=document.getElementById('s3gr');if(!box)return;
+  const L=q?S3I.map((x,i)=>[x,i]).filter(([x])=>x[0].toLowerCase().includes(q)&&document.querySelector(`[data-s3="${x[1]}"]`)):[];
+  box.innerHTML=q?(L.length?L.map(([x])=>`<button onclick="s3Go('${x[1]}','${x[2]}')"><b>${x[2].replace(/^\S*🤖\s*/,'')||document.querySelector(`[data-s3="${x[1]}"] b`).textContent}</b><small>${document.querySelector(`[data-s3="${x[1]}"] b`).textContent} পাতা ›</small></button>`).join(''):'<p>কিছু পাওয়া যায়নি। অন্য শব্দে লিখুন।</p>'):'';gr.hidden=!!q};
+function s3Menu(){const g=document.querySelector('#app .mgrid');if(!g||g.dataset.s3)return;const by={};g.querySelectorAll('.mgc').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/ms='(\w+)'/);if(m){by[m[1]]=b;b.dataset.s3=m[1]}});if(!Object.keys(by).length)return;
+  g.dataset.s3='1';const wrap=elx('<div id="s3wrap"><input id="s3s" type="search" placeholder="🔍 কী খুঁজছেন? যেমন: বিকাশ, ভাউচার, লাভ" aria-label="খুঁজুন" oninput="s3Find(this.value)"><div id="s3r"></div><div id="s3gr"></div></div>'),gr=wrap.querySelector('#s3gr');
+  g.parentNode.insertBefore(wrap,g);const used=new Set();
+  const add=(t,keys)=>{const L=keys.filter(k=>by[k]&&!used.has(k));if(!L.length)return;const h=elx(`<h3 class="s3h">${t}</h3>`),d=elx('<div class="mgrid s3m" data-s3="1"></div>');L.forEach(k=>{used.add(k);d.appendChild(by[k])});gr.append(h,d)};
+  S3G.forEach(x=>add(x[0],x[1]));add('📁 অন্যান্য',Object.keys(by));
+  // চেনা শ্রেণির বাইরে কোনো বাটন থাকলে সেটাও থাকবে
+  [...g.children].forEach(c=>gr.appendChild(c));g.remove();if(s3q){wrap.querySelector('#s3s').value=s3q;s3Find(s3q)}}
+function s3Sold(){document.querySelectorAll('#app .vrow').forEach(r=>{const c=r.querySelector('.vcode'),t=r.querySelector('.tag');if(!c||!t||t.dataset.s3)return;const v=(S.vouchers||[]).find(x=>x.code===c.textContent.trim());if(v&&v.sold&&!v.used){t.dataset.s3='1';t.textContent='🛒 চ্যাটে বিক্রি · '+v.sold;t.style.background='#f59e0b';t.style.color='#1a1200'}})}
+{const r0=render;render=function(){const r=r0.apply(this,arguments);try{s3Menu();s3Sold()}catch(e){console.error(e)}return r}}
+new MutationObserver(()=>{try{s3Menu();s3Sold()}catch(e){}}).observe(document.getElementById('app'),{childList:true,subtree:true});
+document.head.appendChild(elx(`<style>
+#s3s{width:100%;box-sizing:border-box;margin:0 0 10px;padding:16px 18px;border-radius:18px;border:2px solid #3b82f6;font:inherit;font-size:16px;font-weight:600;background:var(--c);color:var(--t)}
+#s3r button{display:block;width:100%;text-align:left;margin-bottom:8px;padding:14px 16px;border-radius:14px;border:1px solid var(--b);background:var(--c);color:var(--t);font:inherit;cursor:pointer}#s3r small{display:block;opacity:.7}#s3r p{text-align:center;opacity:.7}
+.s3h{margin:16px 2px 8px;font-size:15px}.s3m{grid-template-columns:repeat(3,1fr)!important;gap:8px!important;margin:0!important;padding:0!important}
+@media(max-width:380px){.s3m{grid-template-columns:repeat(2,1fr)!important}}
+.s3m .mgc{padding:12px 6px!important;min-height:0!important;align-items:center!important;text-align:center!important;border-radius:18px!important;background:linear-gradient(160deg,rgba(59,130,246,.22),rgba(99,102,241,.06)),var(--c)!important}
+.s3m .mgc .mgi{font-size:30px!important;margin:0 0 4px!important}.s3m .mgc b{font-size:13.5px;line-height:1.3}.s3m .mgc small{display:none}
+.s3hi{outline:3px solid #ffd44d;box-shadow:0 0 22px rgba(255,212,77,.7)!important}
+/* নতুন লগইন পেজ */
+body:has(.lg.al){background:#040a22}
+.lg.al{--k1:#3b82f6;--k2:#22d3ee;--k3:#a855f7;position:relative;overflow:hidden;min-height:100vh;box-sizing:border-box;margin:0!important;max-width:none!important;padding:48px max(22px,calc((100% - 400px)/2)) 40px!important;display:flex;flex-direction:column;justify-content:center;background:#040a22!important;color:#fff!important}
+.lg.al.a2{--k1:#f59e0b;--k2:#fde047;--k3:#ea580c}.lg.al.a3{--k1:#ec4899;--k2:#34d399;--k3:#8b5cf6}
+.lg.al .fx{position:absolute;inset:0;overflow:hidden;pointer-events:none;transform:none!important;perspective:none!important;width:auto!important;height:auto!important;left:0!important;top:0!important}
+.lg.al .fx i{position:absolute!important;display:block;border:0!important;border-radius:50%!important;filter:blur(60px);opacity:.55;width:320px!important;height:320px!important;margin:0!important;transform-style:flat;animation:s3au 11s ease-in-out infinite alternate!important}
+.lg.al .fx i:nth-child(1){left:-110px!important;top:-80px!important;background:var(--k1)!important}.lg.al .fx i:nth-child(2){right:-120px!important;left:auto!important;top:32%!important;background:var(--k3)!important;animation-delay:-4s!important}.lg.al .fx i:nth-child(3){left:10%!important;bottom:-130px!important;top:auto!important;background:var(--k2)!important;opacity:.35;animation-delay:-8s!important}
+@keyframes s3au{to{transform:translate(60px,70px) scale(1.25)}}
+.lg.al::before,.lg.al::after{display:none!important}
+.lg.al>:not(.fx){position:relative;z-index:1}
+.lg.al img{width:128px!important;height:128px!important;border-radius:50%;padding:5px;background:conic-gradient(var(--k1),var(--k2),var(--k3),var(--k1));box-shadow:0 0 40px color-mix(in srgb,var(--k1) 70%,transparent);animation:s3fl 4s ease-in-out infinite!important;transform:none}
+@keyframes s3fl{50%{translate:0 -9px}}
+.lg.al h1{margin:14px 0 2px;font-weight:800;letter-spacing:.5px;background:linear-gradient(90deg,#fff,var(--k2),#fff,var(--k2));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:s3tx 5s linear infinite}
+@keyframes s3tx{to{background-position:-300% 0}}
+.lg.al p{margin:0 0 20px;opacity:.8;font-weight:600;color:#fff!important}
+.lg.al input{width:100%;box-sizing:border-box;margin:0 0 12px!important;padding:17px 18px!important;border-radius:16px!important;border:1.5px solid rgba(255,255,255,.18)!important;background:rgba(255,255,255,.08)!important;color:#fff!important;font-size:16px!important;backdrop-filter:blur(14px);transition:.2s}
+.lg.al input::placeholder{color:rgba(255,255,255,.6)}.lg.al input:focus{outline:0;border-color:var(--k2)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--k2) 25%,transparent)!important}
+.lg.al button.bt:not(.o){position:relative;overflow:hidden;padding:17px!important;border:0!important;border-radius:16px!important;font-size:17px!important;font-weight:800!important;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.45);background:linear-gradient(95deg,var(--k1),var(--k3))!important;box-shadow:0 12px 28px color-mix(in srgb,var(--k1) 45%,transparent)}
+.lg.al button.bt:not(.o)::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.6),transparent);animation:ctaS 2.8s infinite}
+@keyframes ctaS{0%,55%{left:-60%}100%{left:130%}}
+.lg.al [role=button]{color:var(--k2)!important;font-weight:700}
+.lg.al .al-safe{margin-top:22px;text-align:center;font-size:12.5px;opacity:.65}
+.lg.al::marker{content:""}
+</style>`));
 </script>
 </body></html>
