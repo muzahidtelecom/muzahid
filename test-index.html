@@ -4513,7 +4513,7 @@ async function handle(t){const r=sure(t);
   let a='';try{a=(await api('/x',{op:'ai',q:t,sid:SID,noq:fwd?1:0})).a||''}catch(e){}
   aiBusy=false;if(!me()||me().p!==who)return;cbLog=cbLog.filter(x=>x!==wait);
   if(a)return push({t:a,ag:fwd?0:1});
-  if(fwd)return mzDraw();
+  if(fwd){const k=answer(t),m=k?rep({...k,ag:0}):{t:'আপনার বার্তাটি প্রতিনিধির কাছে পৌঁছেছে। এই মুহূর্তে স্বয়ংক্রিয় উত্তর দেওয়া যাচ্ছে না, একটু অপেক্ষা করুন।'};logBot(t,m.t);return push(m)}
   const k=answer(t);if(k){logBot(t,k.a);return push(rep(k))}
   toAgent(t)}
 window.botSay=(text,i)=>{mzMenu=0;mzMenuDraw();if(i!==undefined){const x=qa()[i];if(!x)return;logBot(x.q,fill(x.a));return push({me:1,t:x.q},{t:fill(x.a),to:x.to,l:'এখানে যান',ag:x.ag})}handle(text)};
@@ -4543,8 +4543,8 @@ const mzFile=(uid,f)=>{const url=mzCache.get(uid+'/'+f.id),show=url&&mzMedia(f,u
   return `<div class="mzf" data-f="${f.id}">${show||''}<button onclick="mzOpen('${uid}','${f.id}',1)"><i>${mzImg(f.t)?'🖼':mzVid(f.t)?'🎬':mzAud(f.t)?'🎵':'📄'}</i><span>${esc(f.n)}<small>${mzSize(+f.s||0)}</small></span><b>${url?'⬇':mzImg(f.t)||mzVid(f.t)?'দেখুন':'নামান'}</b></button></div>`};
 chBubble=function(m,adm){const mine=adm?m.f=='a':m.f=='u',L=mzList(m);
   if(L.length)setTimeout(()=>L.filter(f=>mzImg(f.t)&&+f.s<2e6).forEach(f=>mzOpen(m.uid,f.id,0)),0);
-  const tag=m.bot?(m.f=='u'?'বটকে জিজ্ঞাসা':m.bot==2?'✨ AI-এর উত্তর':'🤖 বটের উত্তর'):'';
-  return `<div class="cb ${mine?'me':'ot'}${m.bot?' mzbot':''}">${tag?`<em class="mztag">${tag}</em>`:''}${m.img&&imgOK(m.img)?`<img src="${m.img}" alt="ছবি" loading="lazy" onclick="chView(${m.id})">`:''}${L.map(f=>mzFile(m.uid,f)).join('')}${m.t?`<p>${esc(m.t)}</p>`:''}<small>${fdt(m.d)}${mine&&m.r&&!m.bot?' · দেখা হয়েছে':''}</small>${adm&&m.fid?`<button class="mzdel" onclick="mzDelOne('${esc(m.fid)}')">🗑 মুছুন</button>`:''}</div>`};
+  const tag=adm&&m.bot?(m.f=='u'?'বটকে জিজ্ঞাসা':m.bot==2?'✨ AI-এর উত্তর':'🤖 বটের উত্তর'):'';
+  return `<div class="cb ${mine?'me':'ot'}${adm&&m.bot?' mzbot':''}">${tag?`<em class="mztag">${tag}</em>`:''}${m.img&&imgOK(m.img)?`<img src="${m.img}" alt="ছবি" loading="lazy" onclick="chView(${m.id})">`:''}${L.map(f=>mzFile(m.uid,f)).join('')}${m.t?`<p>${esc(m.t)}</p>`:''}<small>${fdt(m.d)}${mine&&m.r&&!m.bot?' · দেখা হয়েছে':''}</small>${adm&&m.fid?`<button class="mzdel" onclick="mzDelOne('${esc(m.fid)}')">🗑 মুছুন</button>`:''}</div>`};
 window.mzShow=url=>mdl(`<img src="${url}" alt="ছবি" style="width:100%;border-radius:12px;margin-top:8px"><a class="bt" style="display:flex;justify-content:center;text-decoration:none;color:#fff;margin-top:10px" href="${url}" download="chat.jpg">⬇ ডাউনলোড</a>`);
 window.mzOpen=async(uid,id,tap)=>{const k=uid+'/'+id,m=(S.chat||[]).find(x=>x.uid===uid&&mzList(x).some(f=>f.id===id));if(!m)return;const f=mzList(m).find(x=>x.id===id);
   const paint=()=>document.querySelectorAll(`.mzf[data-f="${id}"]`).forEach(e=>e.outerHTML=mzFile(uid,f));
