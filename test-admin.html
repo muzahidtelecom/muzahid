@@ -2498,12 +2498,19 @@ const aiCard=()=>elx(`<div class="cd aigo"><b>🤖 AI ও লাইভ চ্য
 const filt=()=>{const q=pq.toLowerCase().replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));app.querySelectorAll('.row.pkr').forEach(r=>{const t=r.textContent.toLowerCase().replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));const d=t.includes(q)?'':'none';if(r.style.display!==d)r.style.display=d})};
 const fix=()=>{
  if(!me()||!me().admin)return;
- if(tab=='more'&&mso&&ms=='ct'&&!app.querySelector('.aigo')){const b=app.querySelector('.allbk');if(b&&(!S.cfg||need2()))b.parentNode.insertBefore(aiCard(),b.nextSibling)}
+ if(tab=='more'&&mso&&ms=='ct'&&!app.querySelector('.aigo')){const b=app.querySelector('.allbk');if(b&&(!S.cfg||need2())){b.parentNode.insertBefore(aiCard(),b.nextSibling);app.querySelector('.aigo').after(rvCard())}}
  if(tab=='ord'){const d=app.querySelectorAll('input[type=date]');if(d.length==2&&!app.querySelector('.dlb')){const w=d[0].parentNode;if(w)w.parentNode.insertBefore(elx('<div class="dlb"><span>📅 কোন তারিখ থেকে</span><span>কোন তারিখ পর্যন্ত</span></div>'),w)}}
  if(tab=='pk'){const rows=[...app.querySelectorAll('.row')].filter(r=>r.querySelector('button')&&/এডিট|Edit/.test(r.textContent));if(rows.length){rows.forEach(r=>r.classList.add('pkr'));
    if(!app.querySelector('#pkq')){const e=elx('<input id="pkq" placeholder="🔍 প্যাক খুঁজুন: নাম, অপারেটর বা দাম">');e.value=pq;e.oninput=()=>{pq=e.value;filt()};rows[0].parentNode.insertBefore(e,rows[0])}filt()}}
 };
 const need2=()=>!me().role||me().role=='super'||me().role=='support';
+// গ্রাহকের রিভিউ
+const bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+window.rvLoad=async()=>{const w=document.getElementById('rvl');if(!w)return;w.textContent='আনা হচ্ছে…';try{const L=(await api('/x',{op:'review-list'})).list||[];if(!L.length){w.textContent='এখনো কোনো রিভিউ আসেনি';return}
+ const Q=['সঠিক','দ্রুত','ভদ্র','সমাধান'],avg=Math.round(L.reduce((a,r)=>a+r.t,0)/L.length);
+ w.innerHTML=`<div class="rvavg">গড় ${bn(avg)} / ১০০ · মোট ${bn(L.length)}টি রিভিউ</div>`+L.map(r=>`<div class="rvi ${r.t<60?'low':''}"><b>${bn(r.t)} / ১০০ ${r.t<60?'⚠️':'✅'}</b> <small>${esc(r.phone)} · ${new Date(r.d).toLocaleString('bn-BD')}</small><small>${Q.map((q,i)=>q+' '+bn(r.s[i]||0)).join(' · ')}</small>${r.c?`<div>💬 ${esc(r.c)}</div>`:''}<details><summary>কথোপকথন দেখুন</summary>${(r.m||[]).map(m=>`<div class="rvm ${m.me?'me':''}">${m.me?'গ্রাহক':'উত্তর'}: ${esc(m.t)}</div>`).join('')}</details></div>`).join('')}catch(e){w.textContent=e.message}};
+const rvCard=()=>elx(`<div class="cd rvc"><b>⭐ গ্রাহকের রিভিউ (১০০ নম্বরে)</b><button class="bt" style="width:100%" onclick="rvLoad()">রিভিউ দেখুন</button><div id="rvl"></div></div>`);
+document.head.appendChild(elx(`<style>.rvavg{font-size:19px;font-weight:900;margin:10px 0}.rvi{border:1.5px solid var(--b);border-radius:12px;padding:9px;margin-top:8px}.rvi.low{border-color:#e11d48;background:rgba(225,29,72,.12)}.rvi small{display:block}.rvm{font-size:13px;margin-top:4px;white-space:pre-wrap}.rvm.me{color:var(--plink);font-weight:700}</style>`));
 new MutationObserver(fix).observe(app,{childList:true,subtree:true});fix();
 document.head.appendChild(elx(`<style>.dlb{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;font-weight:700;margin-top:6px}.aigo{border:2px solid #ffd54a!important}</style>`));
 })();

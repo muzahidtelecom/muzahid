@@ -5490,14 +5490,34 @@ document.head.appendChild(elx(`<style>
 .din{display:flex;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}.din input{flex:1;min-width:0;border:1.5px solid #cbd5e1;border-radius:99px;padding:13px 16px;font:inherit;background:#fff;color:#14213d;margin:0}.din button{border:0;border-radius:50%;width:50px;height:50px;background:#0f766e;color:#fff;font-size:20px;flex:none}
 </style>`))}
 // ===== সংশোধন: ফ্রি ভাউচার সাথে সাথে, এক কার্ডের শপিং, মসৃণ স্ক্রল =====
-{const f2=vFlow;vFlow=function(t){const s=String(t).trim(),o=fvO();
-  if(o&&me()&&!/ব্যালেন্স|balance|ব্যবহার|রিডিম|redeem|হয়নি|আসেনি|পাইনি|সমস্যা|ভুল|কাজ করে না/i.test(s)){
-    const last=cbLog.slice(-6).some(c=>!c.me&&/ফ্রি|free/i.test(c.t||'')&&/ভাউচার|voucher/i.test(c.t||''));
-    const word=/ভাউচার|ভাউচর|voucher/i.test(s),follow=last&&/নিব|নেব|নিতে|নিবো|দাও|দিন|দেন|চাই|কোথায়|কই|how.*(get|take)/i.test(s)&&!/রিচার্জ|প্যাক|বিল|টাকা যোগ|ট্রান্সফার|লোন/.test(s);
-    if((word||follow)&&(!vf||vf.step!=='busy')){const mine=[{me:1,t}];
-      if(!fvGot(o)){vf=null;fvClaim(mine);return true}
-      if(/ফ্রি|free/i.test(s)||follow){push(...mine,{t:TL('আপনি এই অফারের ফ্রি ভাউচার আগেই পেয়েছেন। কোডটি আপনার ইনবক্সে আছে। ব্যালেন্স দিয়ে আরেকটি কিনতে লিখুন: ব্যালেন্স দিয়ে ভাউচার কিনব।','You already received this free voucher. The code is in your inbox. To buy another, write: buy voucher with balance.')});return true}}}
+// ভাউচার: গ্রাহক নিতে চাইলেই শুধু দেওয়া হয়; প্রশ্ন করলে AI উত্তর দেয়
+const vqQ=s=>/[?？]|কি ভাবে|কিভাবে|কীভাবে|কেন(?!া)|কবে|কখন|কোথায়|কতো?(?![ঀ-\u09ff])|(^|\s)(কি|কী)(\s|$)|how|what|why|when|where/i.test(s);
+{const f2=vFlow;vFlow=function(t){const s=String(t).trim(),o=fvO(),word=/ভাউচার|ভাউচর|voucher|vaucher/i.test(s);
+  if(/^(ফ্রি ভাউচার নিন|get free voucher)$/i.test(s)||/ব্যালেন্স দিয়ে|with balance/i.test(s))return f2.apply(this,arguments);
+  if(word&&(vqQ(s)||/ব্যবহার|রিডিম|redeem|হয়নি|আসেনি|পাইনি|সমস্যা|ভুল|কাজ করে না|লাগবে না|চাই না|নিব না|নেব না/i.test(s))){vf=null;return false}
+  if(o&&me()&&!(vf&&vf.step==='busy')){
+    const shown=cbLog.slice(-8).some(c=>!c.me&&/ফ্রি|free/i.test(c.t||'')&&/ভাউচার|voucher/i.test(c.t||''));
+    const want=/নিতে|নিব|নিবো|নেব|নিন|নিচ্ছি|দিন|দাও|দেন|দিবেন|চাই|চাচ্ছি|চাইতেছি|লাগবে|get|want|need|claim/i.test(s),buy=/কিন|buy/i.test(s);
+    const follow=!word&&shown&&!vf&&!vqQ(s)&&/^(হ্যাঁ|জি|জ্বি|yes)?[ ,।]*(এটা|ওটা|সেটা|অফারটা)?[ ]*(আমি )?(নিতে চাই|নিতে চাচ্ছি|নিব|নিবো|নেব|দিন|দাও|চাই)[ ।!]*$/.test(s);
+    if(((word&&want&&!buy)||follow)&&!fvGot(o)){vf=null;fvClaim([{me:1,t}]);return true}
+    if(word&&shown&&!want&&!buy)return false;
+    if(word&&fvGot(o)&&/ফ্রি|free/i.test(s)){push({me:1,t},{t:TL('এই অফারের ফ্রি ভাউচার আপনি আগেই পেয়েছেন। কোডটি আপনার ইনবক্সে আছে।','You already received this free voucher. The code is in your inbox.')});return true}}
   return f2.apply(this,arguments)}}
+// চ্যাট শেষে ১০০ নম্বরের রিভিউ
+{const RQ=[['উত্তর কি সঠিক ছিল?','Were the answers correct?'],['উত্তর কি দ্রুত পেয়েছেন?','Were replies fast?'],['কথা বলার ধরন কি ভদ্র ছিল?','Was the tone polite?'],['আপনার কাজ বা সমস্যার সমাধান হয়েছে?','Was your need solved?']],done=new Set();
+const ask5=(sid,msgs)=>{document.getElementById('rvw')?.remove();const v=[0,0,0,0],L=[TL('খুব খারাপ','Very bad'),TL('খারাপ','Bad'),TL('মোটামুটি','Okay'),TL('ভালো','Good'),TL('চমৎকার','Great')];
+  const w=elx(`<div id="rvw"><div class="rvb"><h3>⭐ ${TL('আমাদের সেবা কেমন লাগল?','How was our service?')}</h3>${RQ.map((q,i)=>`<b>${TL(q[0],q[1])}</b><div class="rvo" data-i="${i}">${L.map((l,k)=>`<button data-v="${(k+1)*5}">${l}</button>`).join('')}</div>`).join('')}<div class="rvt">${TL('মোট','Total')}: <span>${T2(0)}</span> / ${T2(100)}</div><textarea rows="2" maxlength="300" placeholder="${TL('কিছু বলতে চাইলে লিখুন (ঐচ্ছিক)','Comment (optional)')}"></textarea><button class="bt g rvs">${TL('রিভিউ পাঠান','Send review')}</button><button class="bt o rvx">${TL('এখন না','Not now')}</button></div></div>`);
+  w.onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.v){const g=b.parentNode;v[+g.dataset.i]=+b.dataset.v;[...g.children].forEach(c=>c.classList.toggle('on',c===b));w.querySelector('.rvt span').textContent=T2(v.reduce((a,c)=>a+c,0));return}
+    if(b.classList.contains('rvx')){w.remove();return}
+    if(v.includes(0))return toast(TL('চারটি প্রশ্নেই একটি করে বেছে নিন','Please answer all four questions'),'err');
+    b.disabled=true;try{await api('/x',{op:'review',sid,s:v,c:w.querySelector('textarea').value.trim(),m:msgs});w.remove();toast(TL('ধন্যবাদ! আপনার রিভিউ পৌঁছেছে ✓','Thank you! Review sent ✓'),'ok')}catch(x){b.disabled=false;toast(x.message,'err')}};
+  document.body.appendChild(w)};
+const T2=n=>LANG==='en'?String(n):String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const end0=window.botEnd;window.botEnd=function(){let msgs=[],sid=SID;
+  if(me()&&!me().admin&&tab==='chat')msgs=[...document.querySelectorAll('.chw .cb')].slice(-14).map(e=>({me:e.classList.contains('ot')?0:1,t:e.innerText.slice(0,300)}));
+  end0.apply(this,arguments);if(msgs.some(m=>m.me)&&!done.has(sid)){done.add(sid);ask5(sid,msgs)}};
+document.head.appendChild(elx(`<style>#rvw{position:fixed;inset:0;z-index:200;background:rgba(0,0,10,.75);display:flex;align-items:center;justify-content:center;padding:14px}#rvw .rvb{background:#0d2160;color:#fff;border:2px solid #ffd54a;border-radius:20px;padding:16px;width:100%;max-width:480px;max-height:90vh;overflow:auto}#rvw h3{margin:0 0 10px;text-align:center}#rvw .rvo{display:flex;gap:5px;margin:6px 0 12px}#rvw .rvo button{flex:1;padding:10px 2px;border-radius:12px;border:1.5px solid #4c7fe0;background:transparent;color:#fff;font:inherit;font-size:13px;font-weight:700}#rvw .rvo button.on{background:#ffd54a;color:#2b1d00;border-color:#fff}#rvw .rvt{text-align:center;font-size:20px;font-weight:900;color:#ffd54a;margin-bottom:8px}#rvw textarea{width:100%;box-sizing:border-box;color:#fff;background:#08163f;border:1.5px solid #4c7fe0;border-radius:12px;padding:8px}#rvw .bt{width:100%;margin-top:8px}</style>`))}
 {let tm;addEventListener('scroll',()=>{document.documentElement.classList.add('scr');clearTimeout(tm);tm=setTimeout(()=>document.documentElement.classList.remove('scr'),200)},{passive:true,capture:true})}
 document.head.appendChild(elx(`<style>
 html,body{scroll-behavior:auto!important;background-attachment:scroll!important}:root[data-skin] body{background-attachment:scroll!important}
