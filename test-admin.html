@@ -1418,7 +1418,7 @@ async function api(path,body){
 }
 const CATS=["packs","shop","banners","billT","faq","notes","push","ads"];
 const toChat=d=>{const o=d.data();return{id:o.d,uid:o.uid,u:o.phone,f:o.f,t:o.t,d:o.d,img:o.img,att:o.att,bot:o.bot,sid:o.sid,fid:d.id,r:o.bot?1:0}};
-const toTix=d=>{const o=d.data();let rep=[];try{rep=JSON.parse(o.rep)}catch(e){}return{id:o.d,fid:d.id,uid:o.uid,p:o.phone,no:o.no,cat:o.cat,sub:o.sub,msg:o.msg,s:o.s,d:o.d,rep}};
+const toTix=d=>{const o=d.data();let rep=[];try{rep=JSON.parse(o.rep)}catch(e){}return{id:o.d,fid:d.id,uid:o.uid,p:o.phone,no:o.no,cat:o.cat,sub:o.sub,msg:o.msg,s:o.s,d:o.d,ca:o.ca||0,rep}};
 const toNote=d=>{const o=d.data();return{id:o.d,uid:o.uid,p:o.phone,t:o.t,d:o.d,r:0}};
 // পড়া হয়েছে কিনা ফোনে মনে রাখা হয়
 function keepRead(key,list,old){
@@ -2426,13 +2426,13 @@ window.mzBn=conv}
 // ===== ৫: শপে পছন্দের তালিকা =====
 if(typeof shCard==='function'&&!/admin/.test(location.pathname)){const app=document.getElementById('app');let only=0;
 const load=()=>{try{return new Set(JSON.parse(localStorage.getItem('mz_fav')||'[]').map(String))}catch(e){return new Set}};let fav=load();
-const card0=shCard,list0=shopList;
+const card0=shCard,list0=shopList;window.favOnly=()=>only;
 window.shCard=p=>card0(p).replace('<div class="pr">',`<div class="pr"><button class="fv${fav.has(String(p.id))?' on':''}" data-f="${esc(String(p.id))}" aria-label="পছন্দ">${fav.has(String(p.id))?'♥':'♡'}</button>`);
 const mine=()=>shAct().filter(p=>fav.has(String(p.id)));
 window.shopList=()=>{if(!only)return list0();const L=mine(),sum=L.reduce((a,p)=>a+(+p.price||0),0);return L.length?L.map(shCard).join('')+`<div class="cd favsum"><b>মোট দাম: ৳${sum}</b></div>`:'<div class="cd favsum"><small>পছন্দের তালিকা ফাঁকা। কোনো পণ্যের ♡ চাপুন।</small></div>'};
 const bar=()=>{const pl=document.getElementById('pl');if(!pl||tab!=='shop')return;let b=document.getElementById('favb');if(!b){b=elx('<button id="favb" type="button"></button>');pl.before(b)}const k=only+':'+mine().length;if(b.dataset.k!==k){b.dataset.k=k;b.textContent=only?'← সব পণ্য দেখুন':`❤ পছন্দের তালিকা (${mine().length})`}};
 const prod=()=>{if(tab!=='prd'||document.getElementById('favp'))return;const buy=app.querySelector('button[onclick^="buyProd("]');if(!buy)return;const id=buy.getAttribute('onclick').replace(/\D/g,'');buy.after(elx(`<button id="favp" class="bt o" type="button" data-f="${id}" style="width:100%;margin-top:8px">${fav.has(id)?'♥ পছন্দের তালিকায় আছে':'♡ পছন্দের তালিকায় রাখুন'}</button>`))};
-addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('[data-f]'),b=e.target.closest&&e.target.closest('#favb');if(!f&&!b)return;e.stopPropagation();e.preventDefault();
+addEventListener('click',e=>{const f=e.target.closest&&e.target.closest('button.fv[data-f],#favp'),b=e.target.closest&&e.target.closest('#favb');if(!f&&!b)return;e.stopPropagation();e.preventDefault();
   if(b)only=only?0:1;else{const id=f.dataset.f;fav.has(id)?fav.delete(id):fav.add(id);try{localStorage.setItem('mz_fav',JSON.stringify([...fav]))}catch(x){}toast(fav.has(id)?'পছন্দের তালিকায় রাখা হলো':'তালিকা থেকে সরানো হলো','ok')}render()},true);
 new MutationObserver(()=>{bar();prod()}).observe(app,{childList:true,subtree:true})}
 document.head.appendChild(elx(`<style>.pg .fv,.hs2 .fv{position:absolute;right:8px;top:8px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.94);color:#e11d48;font-size:21px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.22);z-index:2}.hs2 .pi{position:relative}
@@ -2511,6 +2511,16 @@ window.rvLoad=async()=>{const w=document.getElementById('rvl');if(!w)return;w.te
  w.innerHTML=`<div class="rvavg">গড় ${bn(avg)} / ১০০ · মোট ${bn(L.length)}টি রিভিউ</div>`+L.map(r=>`<div class="rvi ${r.t<60?'low':''}"><b>${bn(r.t)} / ১০০ ${r.t<60?'⚠️':'✅'}</b> <small>${esc(r.phone)} · ${new Date(r.d).toLocaleString('bn-BD')}</small><small>${Q.map((q,i)=>q+' '+bn(r.s[i]||0)).join(' · ')}</small>${r.c?`<div>💬 ${esc(r.c)}</div>`:''}<details><summary>কথোপকথন দেখুন</summary>${(r.m||[]).map(m=>`<div class="rvm ${m.me?'me':''}">${m.me?'গ্রাহক':'উত্তর'}: ${esc(m.t)}</div>`).join('')}</details></div>`).join('')}catch(e){w.textContent=e.message}};
 const rvCard=()=>elx(`<div class="cd rvc"><b>⭐ গ্রাহকের রিভিউ (১০০ নম্বরে)</b><button class="bt" style="width:100%" onclick="rvLoad()">রিভিউ দেখুন</button><div id="rvl"></div></div>`);
 document.head.appendChild(elx(`<style>.rvavg{font-size:19px;font-weight:900;margin:10px 0}.rvi{border:1.5px solid var(--b);border-radius:12px;padding:9px;margin-top:8px}.rvi.low{border-color:#e11d48;background:rgba(225,29,72,.12)}.rvi small{display:block}.rvm{font-size:13px;margin-top:4px;white-space:pre-wrap}.rvm.me{color:var(--plink);font-weight:700}</style>`));
+// বিলবোর্ড: লিংক দিলেই ছবিসহ বসে
+window.adFetch=async k=>{const i=document.getElementById('ad_u_'+k),u=i.value.trim();if(!/^https:\/\//i.test(u))return toast('https:// দিয়ে শুরু পুরো লিংক দিন','err');toast('লিংক থেকে ছবি আনা হচ্ছে…');let r={};try{r=await api('/x',{op:'linkinfo',u})}catch(e){}
+ const L=Object.values(S.ads||{}).filter(x=>x&&x.k!==k),old=Object.values(S.ads||{}).find(x=>x&&x.k===k);L.push({k,u,img:r.img||(old&&old.u===u?old.img:'')||'',t:r.title||''});S.ads=L;lg('বিলবোর্ড বদল');save();render();toast(r.img?'✓ ছবিসহ বসেছে':'লিংক বসেছে। ছবি পাওয়া যায়নি, নিজে ছবি দিন','ok')};
+window.adClear=k=>{S.ads=Object.values(S.ads||{}).filter(x=>x&&x.k!==k);lg('বিলবোর্ড বদল');save();render()};
+const adBtns=()=>app.querySelectorAll('input[id^="ad_u_"]').forEach(i=>{if(i.dataset.f)return;i.dataset.f=1;const k=i.id.slice(5);i.after(elx(`<div style="display:flex;gap:8px;margin:6px 0"><button class="bt g s" onclick="adFetch('${k}')">🔗 লিংক থেকে ছবিসহ বসান</button><button class="bt d s" onclick="adClear('${k}')">খালি করুন</button></div>`))});
+// টিকিট কতক্ষণ পরে মুছবে
+window.tkSave=()=>{if(!need([]))return;const v=Math.max(0,Math.floor(+en(document.getElementById('tkdv').value)||0));S.cfg.tkDel=v;lg('টিকিট মোছার সময় '+v);save();toast('✓ সেভ হয়েছে','ok')};
+const tkCard=()=>elx(`<div class="cd tkdc"><b>🗑 সমাধান হওয়া টিকিট নিজে মুছবে</b><small style="display:block">কত মিনিট পরে? (৩০, ৬০…; ০ দিলে মুছবে না)</small><input id="tkdv" inputmode="numeric" value="${S.cfg.tkDel===undefined?60:esc(S.cfg.tkDel)}"><button class="bt" style="width:100%" onclick="tkSave()">সেভ করুন</button></div>`);
+const more2=()=>{adBtns();if(tab=='more'&&mso&&ms=='sp'&&!app.querySelector('.tkdc')){const b=app.querySelector('.allbk');if(b)b.after(tkCard())}};
+new MutationObserver(more2).observe(app,{childList:true,subtree:true});
 new MutationObserver(fix).observe(app,{childList:true,subtree:true});fix();
 document.head.appendChild(elx(`<style>.dlb{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;font-weight:700;margin-top:6px}.aigo{border:2px solid #ffd54a!important}</style>`));
 })();
