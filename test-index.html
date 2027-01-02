@@ -3730,7 +3730,7 @@ async function api(path,body){
   const r=await fetch(WORKER+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,token:await auth.currentUser.getIdToken()})});
   const d=await r.json(); if(!r.ok) throw Object.assign(Error(d.error||"সমস্যা হয়েছে"),{dead:d.dead}); return d;
 }
-const CATS=["packs","shop","banners","billT","faq","notes","push"];
+const CATS=["packs","shop","banners","billT","faq","notes","push","ads"];
 const toChat=d=>{const o=d.data();return{id:o.d,uid:o.uid,u:o.phone,f:o.f,t:o.t,d:o.d,img:o.img,att:o.att,bot:o.bot,sid:o.sid,fid:d.id,r:o.bot?1:0}};
 const toTix=d=>{const o=d.data();let rep=[];try{rep=JSON.parse(o.rep)}catch(e){}return{id:o.d,fid:d.id,uid:o.uid,p:o.phone,no:o.no,cat:o.cat,sub:o.sub,msg:o.msg,s:o.s,d:o.d,rep}};
 const toNote=d=>{const o=d.data();return{id:o.d,uid:o.uid,p:o.phone,t:o.t,d:o.d,r:0}};
@@ -5406,6 +5406,89 @@ const fvClaim=async mine=>{const o=fvO();if(!o||fvBusy)return;fvBusy=1;const who
   if(/ব্যালেন্স দিয়ে|with balance/i.test(s))return f0.call(this,'ভাউচার কিনতে চাই');
   if((!vf||vf.step!=='busy')&&/ভাউচার|ভাউচর|voucher/i.test(s)&&!/ব্যবহার|রিডিম|redeem|হয়নি|আসেনি|পাইনি|সমস্যা|ভুল|কাজ করে না/.test(s)&&(/ফ্রি|free|বিনামূল্যে/i.test(s)||vIsBuy(s))&&vOffer(mine))return true;
   return f0.apply(this,arguments)}}
+
+// ===== ধাপ ৩: ফ্রি অফার, বিলবোর্ড, চ্যাট থেকে সেবা, ইসলামিক AI =====
+{const app=document.getElementById('app'),okP=k=>!k.off&&(!k.st||k.st<=Date.now())&&(!k.en||k.en>=Date.now())&&(!k.exp||k.exp>Date.now());
+// ১) পয়েন্ট দিয়ে ফ্রি অফার
+let free=0;
+const freeList=()=>{const u=me()||{},L=(S.packs||[]).filter(k=>okP(k)&&+k.pt>0).sort((a,b)=>a.pt-b.pt);
+  return `<div class="fpt"><b>💎 ${bnN(u.pts||0)} পয়েন্ট</b><small>${L.length?'পয়েন্ট দিয়ে SMS, মিনিট ও MB নিন':'এখনো কোনো ফ্রি অফার যোগ হয়নি'}</small></div>`+L.map(k=>{const ok=(u.pts||0)>=+k.pt;return `<button class="fof${ok?'':' no'}" onclick="buyp(${k.id})"><span><b>${esc(k.name)}</b><small>${esc(k.op||'সব অপারেটর')} · ${bnN(k.days||1)} দিন</small></span><em>${bnN(k.pt)} পয়েন্ট</em></button>`}).join('')};
+const ol0=window.offerList;window.offerList=()=>{if(free)return freeList();const all=S.packs;S.packs=all.filter(k=>!k.fr);try{return ol0()}finally{S.packs=all}};
+const ov0=window.offersView;window.offersView=u=>ov0(u).replace('<div class="ofg">',`<div class="ofg"><button class="fbtn${free?' on':''}" data-free="1"><i>🎁</i>ফ্রি অফার</button>`);
+app.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.ofg button');if(!b)return;const f=b.dataset.free?1:0;if(f){e.stopPropagation();free=1;render()}else if(free){free=0;setTimeout(render,0)}},true);
+window.goFree=()=>{free=1;go('offers')};
+
+// ২) হোমের নিচে ৩টি বড় বিলবোর্ড (অ্যাডমিন থেকে ছবি)
+let slide=0;
+const ad=(a,cls)=>`<div class="bbd ${cls}">${a&&imgOK(a.img)?`<img src="${a.img}" alt="বিজ্ঞাপন" ${a.u?`data-u="${esc(a.u)}"`:''}>`:`<div class="bbe" data-help="1">📢<b>আপনার বিজ্ঞাপন এখানে দিন</b><small>যোগাযোগ করুন</small></div>`}<span>Ad</span></div>`;
+const boards=()=>{const L=Object.values(S.ads||{}),one=k=>L.find(x=>x&&x.k===k),mid=['m0','m1','m2'].map(one).filter(x=>x&&x.img),A={top:one('top'),bot:one('bot')};
+  return ad(A.top,'s1')+`<div class="bbmid">${(mid.length?mid:[null]).map(x=>ad(x,'s2')).join('')}</div>`+ad(A.bot,'s3')};
+const putAds=()=>{if(tab!=='home')return;const sh=app.querySelector('.sh');if(!sh||!me()||me().admin)return;const k=JSON.stringify(S.ads||{}).length+'';let w=app.querySelector('#bbw');if(w&&w.dataset.k===k)return;if(!w){w=elx('<div id="bbw"></div>');(app.querySelector('[data-x="hm"]')||sh).appendChild(w)}w.dataset.k=k;w.innerHTML=boards()};
+new MutationObserver(()=>requestAnimationFrame(putAds)).observe(app,{childList:true,subtree:true});putAds();
+setInterval(()=>{const r=app.querySelector('.bbmid');if(!r||r.children.length<2||document.hidden)return;slide=(slide+1)%r.children.length;r.scrollTo({left:r.children[slide].offsetLeft-r.children[0].offsetLeft,behavior:'smooth'})},3500);
+app.addEventListener('click',e=>{const t=e.target;if(t.dataset&&t.dataset.u&&/^https?:\/\//i.test(t.dataset.u))window.open(t.dataset.u,'_blank','noopener');else if(t.closest&&t.closest('[data-help]'))go('help')});
+
+// ৩) ব্যানারে ট্যাপ করলে নতুন জায়গা
+Object.assign(LN,{chat:'লাইভ চ্যাট',offers:'অফার',free:'ফ্রি অফার',deen:'ইসলামিক AI',ibadah:'ইবাদত',xf:'ট্রান্সফার'});
+const bg0=bnGo;bnGo=function(i){const b=BNL[i];if(b&&!b.u){if(b.to==='free')return goFree();if(b.to==='deen')return deenOpen();if(b.to==='ibadah')return discOpen()}return bg0.apply(this,arguments)};
+
+// ৫) ইসলামিক AI: লেখা শুধু এই ফোনে ২৪ ঘণ্টা থাকে
+const DK=()=>'mz_deen_'+((me()||{}).p||'');
+const dLoad=()=>{try{return JSON.parse(localStorage.getItem(DK())||'[]').filter(m=>Date.now()-m.d<864e5)}catch(e){return[]}},dSave=L=>{try{localStorage.setItem(DK(),JSON.stringify(L.slice(-40)))}catch(e){}};
+let dBusy=0;
+const dDraw=()=>{const w=document.getElementById('deen');if(!w)return;const L=dLoad();w.querySelector('.dlog').innerHTML=(L.length?'':`<h3>ইসলামিক যেকোনো প্রশ্ন করুন</h3>${['শিরক কাকে বলে?','যাকাত কী?','আসরের নামাজ কত রাকাত?','ঘুমানোর দোয়া কী?'].map(q=>`<button class="dq" onclick="deenAsk('${q}')">${q}</button>`).join('')}`)+L.map(m=>`<div class="dm ${m.me?'me':''}">${esc(m.t)}</div>`).join('')+(dBusy?'<div class="dm">⏳ উত্তর লিখছি…</div>':'');const g=w.querySelector('.dlog');g.scrollTop=g.scrollHeight};
+window.deenAsk=async q=>{q=String(q||'').trim();if(!q||dBusy)return;const L=dLoad();L.push({me:1,t:q,d:Date.now()});dSave(L);dBusy=1;dDraw();let a='';
+  try{const r=await api('/x',{op:'deen',q,h:L.slice(-5,-1).map(m=>({me:m.me,t:m.t.slice(0,300)}))});a=r.a||''}catch(e){}
+  dBusy=0;const N=dLoad();N.push({t:a||'দুঃখিত, এখন উত্তর দিতে পারছি না। একটু পরে আবার চেষ্টা করুন।',d:Date.now()});dSave(N);dDraw()};
+window.deenClear=()=>{dSave([]);dDraw()};window.deenClose=()=>document.getElementById('deen')?.remove();
+window.deenSend=()=>{const i=document.getElementById('dqi'),v=i.value;if(!v.trim()||dBusy)return;i.value='';deenAsk(v)};
+window.deenOpen=()=>{if(document.getElementById('deen'))return;document.body.appendChild(elx(`<div id="deen"><div class="dhd"><button onclick="deenClose()" aria-label="পেছনে">←</button><b>☪️ ইসলামিক AI</b><button onclick="deenClear()" aria-label="মুছুন">🗑</button></div><div class="dlog"></div><small>AI ভুল করতে পারে। এটি ফতোয়া নয়, আলেমের কাছে যাচাই করুন। লেখা ২৪ ঘণ্টা পর মুছে যায়।</small><div class="din"><input id="dqi" placeholder="ইসলামিক প্রশ্ন লিখুন…" onkeydown="if(event.key==='Enter')deenSend()"><button onclick="deenSend()">➤</button></div></div>`));dDraw()};
+
+// ৪) লাইভ চ্যাট: ভাষা বাছার আগে লেখা বন্ধ, আর চ্যাট থেকে সব সেবা
+const OPN=['Grameenphone','Robi','Banglalink','Airtel','Teletalk'];
+let sv=null;
+const say=(mine,t,opts)=>push(...mine,{t,opts}),X=[['✕ থাক','বাতিল']];
+const buy=(title,path,body,okMsg)=>ask(title,async()=>{sv=null;const wait={t:'⏳ অর্ডার পাঠানো হচ্ছে…'};push(wait);let err='';try{await api(path,{...body,rid:crypto.randomUUID()})}catch(e){err=e.message||'হয়নি'}cbLog=cbLog.filter(x=>x!==wait);
+  push({t:err?'দুঃখিত, '+err:'✅ '+okMsg});if(!err)logBot('চ্যাট থেকে অর্ডার',okMsg)},false);
+const flow=(t,mine)=>{const s=String(t).trim(),d=en(s).replace(/[^0-9]/g,'');
+  if(s==='রিচার্জ করব'){sv={k:'r',step:'num'};say(mine,'📱 কোন নম্বরে রিচার্জ করবেন? ১১ সংখ্যার নম্বরটি লিখুন।',X);return 1}
+  if(s==='প্যাক কিনব'){sv={k:'p',step:'op'};say(mine,'📦 কোন অপারেটরের প্যাক?',OPN.map(o=>[o,o]).concat(X));return 1}
+  if(!sv)return 0;
+  if(/^(✕ )?(বাতিল|থাক|না|cancel)$/.test(s)){sv=null;say(mine,'ঠিক আছে, বাতিল করলাম। কোনো টাকা কাটা হয়নি।');return 1}
+  if(sv.k==='r'){
+    if(sv.step==='num'&&/^01[3-9]\d{8}$/.test(d)){sv.n=d;sv.step='op';say(mine,'অপারেটর বাছুন',OPN.map(o=>[o,o]).concat(X));return 1}
+    if(sv.step==='op'&&OPN.includes(s)){sv.o=s;sv.step='amt';say(mine,'কত টাকা রিচার্জ করবেন? (২০ থেকে ১০০০)',[50,100,200,500,1000].map(n=>[T(n),String(n)]).concat(X));return 1}
+    if(sv.step==='amt'&&+d>=20&&+d<=1000){const o={...sv,a:+d};say(mine,`মিলিয়ে নিন 👇\n📱 ${o.n} (${o.o})\n💳 ${T(o.a)}`);buy(`${o.n} নম্বরে ${T(o.a)} রিচার্জ করবেন?`,'/order',{number:o.n,operator:o.o,amount:o.a,tp:'প্রিপেইড'},`রিচার্জ অর্ডার জমা হয়েছে: ${o.n}, ${T(o.a)}। "লেনদেন" পাতায় অবস্থা দেখুন।`);return 1}}
+  if(sv.k==='p'){const short=o=>o==='Grameenphone'?'GP':o;
+    if(sv.step==='op'&&OPN.includes(s)){const L=(S.packs||[]).filter(k=>okP(k)&&!k.fr&&+pe(k).price>0&&(!k.op||k.op===short(s)||k.op===s)).slice(0,10);if(!L.length){sv=null;say(mine,'এই অপারেটরের কোনো প্যাক এখন নেই।');return 1}sv.step='pk';sv.L=L;say(mine,'কোন প্যাকটি নেবেন?',L.map((k,i)=>[`${k.name} · ${T(pe(k).price)}`,'প্যাক '+(i+1)]).concat(X));return 1}
+    if(sv.step==='pk'&&/^প্যাক /.test(s)){const k=sv.L[+d-1];if(k){sv.p=k;sv.step='num';say(mine,`${k.name}\nকোন নম্বরে দেব? ১১ সংখ্যার নম্বর লিখুন।`,X);return 1}}
+    if(sv.step==='num'&&/^01[3-9]\d{8}$/.test(d)){const k=sv.p,pr=pe(k).price;say(mine,`মিলিয়ে নিন 👇\n📦 ${k.name}\n📱 ${d}\n💳 ${T(pr)}`);buy(`${k.name} কিনবেন? ${T(pr)}`,'/pack',{id:k.id,number:d,price:pr},`প্যাক অর্ডার জমা হয়েছে: ${k.name}, ${d}। "লেনদেন" পাতায় অবস্থা দেখুন।`);return 1}}
+  say(mine,'বুঝতে পারিনি। সঠিকভাবে লিখুন বা "থাক" লিখুন।',X);return 1};
+const f1=vFlow;vFlow=function(t){if(flow(t,[{me:1,t}]))return true;return f1.apply(this,arguments)};
+// চ্যাটে ভাউচার বক্সের বোতামের মান যেমন আছে তেমনই পাঠানো হয়
+const vp=window.vPick;window.vPick=x=>sv?window.botSay(x):vp(x);
+const SVB=[['📱','রিচার্জ',"botSay('রিচার্জ করব')"],['📦','প্যাক',"botSay('প্যাক কিনব')"],['🎟','ভাউচার',"botSay('ভাউচার কিনতে চাই')"],['🎁','ফ্রি অফার','goFree()'],['🧾','বিল পে',"go('bill')"],['💰','টাকা যোগ',"go('fund')"],['🔁','ট্রান্সফার',"go('xf')"],['☪️','ইসলামিক AI','deenOpen()']];
+const gate=()=>{if(tab!=='chat')return;const w=app.querySelector('.chw'),u=me();if(!w||!u||u.admin)return;const s=chs(),lock=!!(s.ended||(!+S.cfg.botOff&&!s.lang));if(w.classList.contains('lock')!==lock)w.classList.toggle('lock',lock);
+  if(!w.querySelector('#svbar')){const c=w.querySelector('.chc');if(c)c.before(elx(`<div id="svbar">${SVB.map(b=>`<button onclick="${b[2]}"><i>${b[0]}</i>${b[1]}</button>`).join('')}</div>`))}};
+new MutationObserver(()=>requestAnimationFrame(gate)).observe(app,{childList:true,subtree:true,attributes:false});gate();
+document.head.appendChild(elx(`<style>
+.ofg .fbtn i{font-style:normal;font-size:22px}
+.fpt{background:rgba(37,99,235,.14);border:1.5px solid #3b82f6;border-radius:16px;padding:14px;margin-bottom:10px;color:var(--t)}.fpt b{display:block;font-size:19px}
+.fof{display:flex;justify-content:space-between;align-items:center;width:100%;gap:10px;margin-bottom:10px;padding:16px;border-radius:16px;border:1.5px solid var(--b);background:var(--c);color:var(--t);font:inherit;text-align:left}.fof b{display:block;font-size:17px}.fof em{font-style:normal;font-weight:800;font-size:17px;color:#f59e0b;white-space:nowrap}.fof.no{opacity:.55}
+#bbw{margin:16px 0 6px}.bbd{position:relative;border-radius:18px;overflow:hidden;margin-bottom:14px;border:2.5px solid #ffcf4a;animation:bbg 2s ease-in-out infinite;background:var(--c)}
+.bbd img,.bbd .bbe{display:block;width:100%;object-fit:cover}.bbd.s1 img,.bbd.s1 .bbe{aspect-ratio:16/9}.bbd.s2 img,.bbd.s2 .bbe{aspect-ratio:16/9}.bbd.s3 img,.bbd.s3 .bbe{aspect-ratio:4/5}
+.bbe{display:flex!important;flex-direction:column;align-items:center;justify-content:center;font-size:40px;color:var(--t);background:linear-gradient(135deg,rgba(59,130,246,.25),rgba(245,158,11,.25))}.bbe b{font-size:18px}.bbe small{font-size:13px}
+.bbd span{position:absolute;left:10px;top:10px;background:rgba(0,0,0,.55);color:#fff;border-radius:8px;font-size:12px;padding:2px 8px;pointer-events:none}
+.bbd::after{content:"";position:absolute;top:-10%;bottom:-10%;left:-70%;width:40%;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);animation:mzall 3s ease-in-out infinite;pointer-events:none}
+@keyframes bbg{0%,100%{box-shadow:0 0 6px rgba(255,190,40,.35)}50%{box-shadow:0 0 20px rgba(255,190,40,.9)}}
+.bbmid{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.bbmid>.bbd{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:start}
+.chw.lock .chc,.chw.lock #svbar,.chw.lock #mzacts,.chw.lock .bchips{display:none!important}
+#svbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}#svbar button{border:1.5px solid rgba(96,165,250,.6);border-radius:16px;background:var(--c);color:var(--t);font:inherit;font-size:12.5px;font-weight:700;padding:9px 2px;box-shadow:0 4px 12px rgba(0,0,0,.18)}#svbar i{display:block;font-style:normal;font-size:23px}
+.chw .cb{box-shadow:0 5px 14px rgba(0,0,0,.18);border-radius:18px}.chw .langc{border:2px solid #60a5fa;text-align:center}.chw .langc button,.chw .endc button{background:linear-gradient(135deg,#2563eb,#7c3aed)!important;color:#fff!important;border:0!important;font-size:17px;font-weight:800;min-height:50px}
+#deen{position:fixed;inset:0;z-index:80;background:#f4f7fb;color:#14213d;display:flex;flex-direction:column;max-width:520px;margin:auto}.dhd{display:flex;align-items:center;gap:10px;padding:14px;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff}.dhd b{flex:1;font-size:19px}.dhd button{border:0;border-radius:12px;width:42px;height:42px;background:rgba(255,255,255,.22);color:#fff;font-size:20px}
+.dlog{flex:1;overflow:auto;padding:14px}.dq{display:block;width:100%;text-align:left;margin-bottom:8px;padding:13px;border-radius:14px;border:1.5px solid #cbd5e1;background:#fff;color:#14213d;font:inherit;font-weight:700}.dm{background:#fff;border-radius:16px;padding:12px 14px;margin:0 30px 10px 0;white-space:pre-wrap;line-height:1.7;box-shadow:0 3px 10px rgba(0,0,0,.07)}.dm.me{background:#0f766e;color:#fff;margin:0 0 10px 40px}#deen>small{padding:4px 14px;color:#64748b;font-size:12px}
+.din{display:flex;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}.din input{flex:1;min-width:0;border:1.5px solid #cbd5e1;border-radius:99px;padding:13px 16px;font:inherit;background:#fff;color:#14213d;margin:0}.din button{border:0;border-radius:50%;width:50px;height:50px;background:#0f766e;color:#fff;font-size:20px;flex:none}
+</style>`))}
 </script>
 <style id="v29">
 .bn>div{min-height:108px!important;padding-top:12px!important;padding-bottom:12px!important}
